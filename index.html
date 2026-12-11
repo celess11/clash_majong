@@ -1002,6 +1002,162 @@
     ];
 
     const CARDS_MAP = Object.fromEntries(CARDS_DB.map(c => [c.id, c]));
+
+    // =========================================================
+    // 4. 4 МИРА ПО 6 УРОВНЕЙ (24 ЭТАПА + 8 ГАРАНТИРОВАННЫХ БОССОВ)
+    // =========================================================
+    const WORLDS = [
+      {
+        id: 0,
+        short: 'МИР 1',
+        name: 'Королевская Арена',
+        themeColors: { topGrass: '#152218', botGrass: '#111d15', path: '#2b2620', river: '#0c4a6e', bridge: '#78350f' },
+        levels: [
+          { code: '1-1', title: 'Учебный Мост',       layers: 2, pairs: 7,  duration: 135, towerHp: 620,  kingHp: 1100, spawnCd: 4.4, enemies: ['spear_goblin'], chest: 'wooden' },
+          { code: '1-2', title: 'Костяной Дозор',     layers: 2, pairs: 8,  duration: 145, towerHp: 720,  kingHp: 1250, spawnCd: 4.1, enemies: ['spear_goblin', 'skeleton'], chest: 'wooden' },
+          { code: '1-3', title: 'Авангард Тьмы',      layers: 2, pairs: 9,  duration: 155, towerHp: 820,  kingHp: 1400, spawnCd: 3.9, enemies: ['spear_goblin', 'barbarian'], bossId: 'dark_prince', bossLabel: 'МИНИ-БОСС: ТЁМНЫЙ ПРИНЦ', chest: 'silver' },
+          { code: '1-4', title: 'Натиск Варваров',    layers: 3, pairs: 10, duration: 165, towerHp: 920,  kingHp: 1550, spawnCd: 3.6, enemies: ['skeleton', 'barbarian'], chest: 'silver' },
+          { code: '1-5', title: 'Королевский Вал',    layers: 3, pairs: 11, duration: 175, towerHp: 1020, kingHp: 1700, spawnCd: 3.4, enemies: ['spear_goblin', 'skeleton', 'barbarian'], chest: 'golden' },
+          { code: '1-6', title: 'Трон Варваров',      layers: 3, pairs: 12, duration: 185, towerHp: 1150, kingHp: 1900, spawnCd: 3.3, enemies: ['skeleton', 'barbarian'], bossId: 'barbarian_king', bossLabel: 'БОСС: КОРОЛЬ ВАРВАРОВ', chest: 'golden' }
+        ]
+      },
+      {
+        id: 1,
+        short: 'МИР 2',
+        name: 'Забытый Перекрёсток',
+        themeColors: { topGrass: '#111827', botGrass: '#0d1320', path: '#1e293b', river: '#164e63', bridge: '#334155' },
+        levels: [
+          { code: '2-1', title: 'Тропа Оболочек',     layers: 2, pairs: 9,  duration: 155, towerHp: 980,  kingHp: 1650, spawnCd: 3.8, enemies: ['husk_guard'], chest: 'silver' },
+          { code: '2-2', title: 'Гнездо Аспидов',     layers: 3, pairs: 10, duration: 165, towerHp: 1100, kingHp: 1800, spawnCd: 3.6, enemies: ['husk_guard', 'aspid'], chest: 'silver' },
+          { code: '2-3', title: 'Чертог Брони',       layers: 3, pairs: 11, duration: 175, towerHp: 1220, kingHp: 1950, spawnCd: 3.5, enemies: ['husk_guard', 'aspid'], bossId: 'false_knight', bossLabel: 'МИНИ-БОСС: ЛОЖНЫЙ РЫЦАРЬ', chest: 'golden' },
+          { code: '2-4', title: 'Деревня Богомолов',  layers: 3, pairs: 12, duration: 185, towerHp: 1340, kingHp: 2150, spawnCd: 3.3, enemies: ['aspid', 'mantis_warrior'], chest: 'golden' },
+          { code: '2-5', title: 'Храм Чёрного Яйца',  layers: 3, pairs: 13, duration: 195, towerHp: 1460, kingHp: 2350, spawnCd: 3.1, enemies: ['husk_guard', 'aspid', 'mantis_warrior'], chest: 'soul' },
+          { code: '2-6', title: 'Печать Сосуда',      layers: 4, pairs: 14, duration: 205, towerHp: 1600, kingHp: 2550, spawnCd: 3.0, enemies: ['aspid', 'mantis_warrior'], bossId: 'hollow_knight', bossLabel: 'БОСС: ПОЛЫЙ РЫЦАРЬ', chest: 'soul' }
+        ]
+      },
+      {
+        id: 2,
+        short: 'МИР 3',
+        name: 'Ночной Газон',
+        themeColors: { topGrass: '#132419', botGrass: '#0f1d14', path: '#292524', river: '#0369a1', bridge: '#854d0e' },
+        levels: [
+          { code: '3-1', title: 'Сумерки у Крыльца',  layers: 3, pairs: 11, duration: 175, towerHp: 1350, kingHp: 2200, spawnCd: 3.5, enemies: ['conehead'], chest: 'golden' },
+          { code: '3-2', title: 'Воздушный Десант',   layers: 3, pairs: 12, duration: 185, towerHp: 1480, kingHp: 2400, spawnCd: 3.3, enemies: ['conehead', 'balloon_zombie'], chest: 'golden' },
+          { code: '3-3', title: 'Тяжёлый Прорыв',     layers: 3, pairs: 13, duration: 195, towerHp: 1620, kingHp: 2600, spawnCd: 3.2, enemies: ['conehead', 'football_zombie'], bossId: 'gargantuar_prime', bossLabel: 'МИНИ-БОСС: ГАРГАНТЮА-ПРАЙМ', chest: 'seed' },
+          { code: '3-4', title: 'Туманный Бассейн',   layers: 3, pairs: 14, duration: 205, towerHp: 1760, kingHp: 2800, spawnCd: 3.0, enemies: ['balloon_zombie', 'football_zombie'], chest: 'seed' },
+          { code: '3-5', title: 'Осада Крыши',        layers: 4, pairs: 15, duration: 215, towerHp: 1900, kingHp: 3000, spawnCd: 2.8, enemies: ['conehead', 'balloon_zombie', 'football_zombie'], chest: 'magical' },
+          { code: '3-6', title: 'Мех Зомбосса',       layers: 4, pairs: 16, duration: 225, towerHp: 2100, kingHp: 3300, spawnCd: 2.7, enemies: ['balloon_zombie', 'football_zombie'], bossId: 'zomboss_mech', bossLabel: 'БОСС: МЕХ ЗОМБОССА', chest: 'magical' }
+        ]
+      },
+      {
+        id: 3,
+        short: 'МИР 4',
+        name: 'Остров Королевской Битвы',
+        themeColors: { topGrass: '#1e1633', botGrass: '#151026', path: '#2e1065', river: '#4c1d95', bridge: '#6d28d9' },
+        levels: [
+          { code: '4-1', title: 'Разлом Бури',        layers: 3, pairs: 12, duration: 195, towerHp: 1750, kingHp: 2800, spawnCd: 3.2, enemies: ['cube_fiend', 'husk_fn'], chest: 'llama' },
+          { code: '4-2', title: 'Эпицентр Куба',      layers: 3, pairs: 13, duration: 205, towerHp: 1900, kingHp: 3050, spawnCd: 3.0, enemies: ['cube_fiend', 'storm_trooper'], chest: 'llama' },
+          { code: '4-3', title: 'Бастион Омеги',      layers: 4, pairs: 14, duration: 215, towerHp: 2080, kingHp: 3300, spawnCd: 2.9, enemies: ['husk_fn', 'storm_trooper'], bossId: 'storm_guard', bossLabel: 'МИНИ-БОСС: СТРАЖ БУРИ', chest: 'magical' },
+          { code: '4-4', title: 'Фиолетовый Шторм',   layers: 4, pairs: 15, duration: 225, towerHp: 2250, kingHp: 3550, spawnCd: 2.7, enemies: ['cube_fiend', 'husk_fn', 'storm_trooper'], chest: 'magical' },
+          { code: '4-5', title: 'Нулевая Точка',      layers: 4, pairs: 16, duration: 235, towerHp: 2450, kingHp: 3850, spawnCd: 2.5, enemies: ['husk_fn', 'storm_trooper'], chest: 'royalleg' },
+          { code: '4-6', title: 'Королева Куба',      layers: 4, pairs: 18, duration: 245, towerHp: 2700, kingHp: 4200, spawnCd: 2.4, enemies: ['cube_fiend', 'husk_fn', 'storm_trooper'], bossId: 'cube_queen', bossLabel: 'БОСС: КОРОЛЕВА КУБА', chest: 'royalleg' }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 5. ПРОЦЕДУРНЫЙ РЕНДЕРЕР ДЕТАЛИЗИРОВАННЫХ СПРАЙТОВ И СУНДУКОВ
+    // =========================================================
+    function fillRoundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    function drawCardArtOnCanvas(canvasEl, cardId, animTime = 0, atkAnim = 0, isElite = false) {
+      if (!canvasEl) return;
+      const c = canvasEl.getContext('2d');
+      if (!c) return;
+      const w = canvasEl.width || 40;
+      const h = canvasEl.height || 40;
+      c.clearRect(0, 0, w, h);
+
+      const card = CARDS_MAP[cardId];
+      const bob = Math.sin(animTime * 2) * 1.3;
+      const legSwing = Math.sin(animTime * 2.4) * 3.2;
+
+      c.save();
+      c.translate(w / 2, h / 2 + 2);
+      const scale = Math.min(w, h) / 44;
+      c.scale(scale, scale);
+
+      if (isElite) {
+        c.beginPath();
+        c.arc(0, 0, 19, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(250, 204, 21, 0.22)';
+        c.fill();
+        c.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+        c.lineWidth = 1.2;
+        c.stroke();
+      }
+
+      // Ноги для гуманоидных бойцов
+      const noLegs = ['hk_grub', 'hk_shadesoul', 'cr_fireball', 'cr_zap', 'pvz_wallnut', 'pvz_cherry', 'pvz_jalapeno', 'pvz_mine', 'pvz_pea', 'pvz_sunflower', 'pvz_snowpea', 'pvz_chomper', 'pvz_repeater', 'pvz_torchwood', 'fn_slurp', 'fn_boogie', 'fn_rpg', 'fn_stormflip'];
+      if (!noLegs.includes(cardId)) {
+        c.fillStyle = '#0f172a';
+        c.fillRect(-6, 10 + legSwing * 0.4, 4.5, 7);
+        c.fillRect(1.5, 10 - legSwing * 0.4, 4.5, 7);
+      }
+
+      if (cardId === 'hk_knight' || cardId === 'hk_purevessel' || cardId === 'hk_zote' || cardId === 'boss_false_knight') {
+        const isPure = cardId === 'hk_purevessel';
+        const isFalse = cardId === 'boss_false_knight';
+        // Плащ или броня
+        c.fillStyle = isFalse ? '#334155' : (isPure ? '#1e293b' : '#1e3a5f');
+        c.strokeStyle = isPure ? '#5ce1e6' : '#38bdf8';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(-12, 14);
+        c.quadraticCurveTo(-13, 0, 0, -4);
+        c.quadraticCurveTo(13, 0, 12, 14);
+        c.closePath();
+        c.fill(); c.stroke();
+
+        // Рогатая маска Сосуда
+        c.fillStyle = isFalse ? '#64748b' : '#f8fafc';
+        c.strokeStyle = '#94a3b8';
+        c.lineWidth = 1;
+        fillRoundRect(c, -9.5, -13 + bob, 19, 15, 6);
+        c.fill(); c.stroke();
+
+        // Рога
+        c.fillStyle = isFalse ? '#94a3b8' : '#f8fafc';
+        c.beginPath();
+        c.moveTo(-8, -12 + bob); c.lineTo(-10, -22 + bob); c.lineTo(-4, -13 + bob);
+        c.moveTo(8, -12 + bob);  c.lineTo(10, -22 + bob);  c.lineTo(4, -13 + bob);
+        c.fill();
+
+        // Глаза Бездны
+        c.fillStyle = isFalse ? '#ff7b29' : '#070910';
+        c.beginPath();
+        c.ellipse(-4.2, -5.5 + bob, 2.5, 3.2, 0, 0, Math.PI * 2);
+        c.ellipse(4.2, -5.5 + bob, 2.5, 3.2, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Гвоздь / Булава в руке
+        c.save();
+        c.translate(12, 1);
+        c.rotate(-0.35 + atkAnim * 1.45);
+        if (isFalse) {
+          c.fillStyle = '#475569'; c.fillRect(-1.5, -14, 3, 18);
           c.fillStyle = '#94a3b8'; c.beginPath(); c.arc(0, -17, 6.5, 0, Math.PI * 2); c.fill();
         } else {
           c.fillStyle = isPure ? '#5ce1e6' : '#e2e8f0';
@@ -1099,7 +1255,6 @@
           fillRoundRect(c, -15, -14 + bob, 30, 28, 7); c.fill(); c.stroke();
           c.fillStyle = '#bef264';
           c.beginPath(); c.arc(-6, -4 + bob, 3, 0, Math.PI * 2); c.arc(6, -4 + bob, 3, 0, Math.PI * 2); c.fill();
-          // Электрический столб в руке
           c.save();
           c.translate(14, -2);
           c.rotate(-0.2 + atkAnim * 1.1);
@@ -1107,7 +1262,6 @@
           c.fillStyle = '#94a3b8'; c.fillRect(-6, -15, 13, 3);
           c.restore();
         } else {
-          // Стебель и листья
           c.strokeStyle = '#15803d'; c.lineWidth = 4;
           c.beginPath(); c.moveTo(0, 16); c.lineTo(0, -3 + bob); c.stroke();
           c.fillStyle = '#22c55e';
@@ -1135,19 +1289,17 @@
           c.beginPath(); c.arc(-4, -6 + bob, 2.2, 0, Math.PI * 2); c.arc(4, -6 + bob, 2.2, 0, Math.PI * 2); c.fill();
         }
 
-      } else if (cardId.startsWith('cr_')) {
+      } else if (cardId.startsWith('cr_') || cardId === 'boss_dark_prince') {
         if (cardId === 'cr_fireball' || cardId === 'cr_zap') {
           c.fillStyle = cardId === 'cr_fireball' ? '#f97316' : '#38bdf8';
           c.beginPath(); c.arc(0, 2 + bob, 12, 0, Math.PI * 2); c.fill();
           c.fillStyle = '#fef08a';
           c.beginPath(); c.arc(0, 2 + bob, 6, 0, Math.PI * 2); c.fill();
         } else {
-          // Плащ/наплечники
           c.fillStyle = card ? card.color : '#38bdf8';
           c.strokeStyle = '#e2e8f0'; c.lineWidth = 1.4;
           fillRoundRect(c, -11, -3 + bob, 22, 17, 5); c.fill(); c.stroke();
 
-          // Голова / Шлем
           const isArmored = cardId === 'cr_minipekka' || cardId === 'cr_megaknight' || cardId === 'boss_dark_prince';
           c.fillStyle = isArmored ? '#1e293b' : '#fde68a';
           c.beginPath(); c.arc(0, -9 + bob, 8.8, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -1155,7 +1307,6 @@
           if (isArmored) {
             c.fillStyle = cardId === 'boss_dark_prince' ? '#ff7b29' : '#22d3ee';
             c.fillRect(-5.5, -11 + bob, 11, 3.2);
-            // Рога на шлеме
             c.fillStyle = '#cbd5e1';
             c.beginPath(); c.moveTo(-8, -12 + bob); c.lineTo(-12, -19 + bob); c.lineTo(-5, -15 + bob); c.fill();
             c.beginPath(); c.moveTo(8, -12 + bob); c.lineTo(12, -19 + bob); c.lineTo(5, -15 + bob); c.fill();
@@ -1166,7 +1317,6 @@
           c.fillStyle = '#070910';
           c.beginPath(); c.arc(-3, -9 + bob, 1.8, 0, Math.PI * 2); c.arc(3, -9 + bob, 1.8, 0, Math.PI * 2); c.fill();
 
-          // Оружие в руке (меч, секира, копьё или лук)
           c.save();
           c.translate(12, 1);
           c.rotate(-0.35 + atkAnim * 1.3);
@@ -1199,7 +1349,6 @@
           c.fillStyle = cardId === 'fn_omega' ? '#ef4444' : (cardId === 'fn_raven' ? '#a855f7' : '#070910');
           c.beginPath(); c.arc(-3.5, -9 + bob, 2.2, 0, Math.PI * 2); c.arc(3.5, -9 + bob, 2.2, 0, Math.PI * 2); c.fill();
 
-          // Бластер / Кирка
           c.save();
           c.translate(12, 2);
           c.rotate(-0.2 + atkAnim * 0.9);
