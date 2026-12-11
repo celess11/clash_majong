@@ -1,0 +1,3069 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Hollow Clash: Multiverse — Арена и Маджонг</title>
+  <style>
+    :root {
+      --hk-abyss: #070910;
+      --hk-bg: #0b0e17;
+      --hk-slate: #131926;
+      --hk-ivory: #e8e6df;
+      --hk-soul: #5ce1e6;
+      --hk-infection: #ff7b29;
+      --hk-void: #a855f7;
+      --hk-gold: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #040509;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: var(--hk-ivory);
+      touch-action: manipulation;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, [role="button"], .mj-tile, .lane-tap, .nav-tab-btn, .ufilter-btn, #chest-stage-area {
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    button > *, .mj-tile > *, .nav-tab-btn > *, .ufilter-btn > * {
+      pointer-events: none;
+    }
+
+    svg {
+      width: 1em;
+      height: 1em;
+      max-width: 100%;
+      max-height: 100%;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* Автономные утилиты вёрстки (работают полностью офлайн без CDN) */
+    .hidden { display: none !important; pointer-events: none !important; }
+    .block { display: block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .col-span-2 { grid-column: span 2 / span 2; }
+
+    .gap-1 { gap: 4px; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .gap-3 { gap: 12px; }
+
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-0\.5 { top: 2px; }
+    .top-1\.5 { top: 6px; }
+    .top-2 { top: 8px; }
+    .top-14 { top: 56px; }
+    .right-0\.5 { right: 2px; }
+    .right-1 { right: 4px; }
+    .right-2 { right: 8px; }
+    .right-7 { right: 28px; }
+    .bottom-2 { bottom: 8px; }
+    .left-1 { left: 4px; }
+    .left-2 { left: 8px; }
+    .left-1\/2 { left: 50%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .z-\[60\] { z-index: 60; }
+
+    .w-full { width: 100%; }
+    .w-\[56\%\] { width: 56%; }
+    .w-3 { width: 12px; }
+    .w-3\.5 { width: 14px; }
+    .w-4 { width: 16px; }
+    .w-5 { width: 20px; }
+    .w-7 { width: 28px; }
+    .w-8 { width: 32px; }
+    .w-9 { width: 36px; }
+    .w-16 { width: 64px; }
+    .w-40 { width: 160px; }
+    .w-44 { width: 176px; }
+    .max-w-\[480px\] { max-width: 480px; }
+    .max-w-sm { max-width: 384px; }
+    .max-w-xs { max-width: 320px; }
+
+    .h-full { height: 100%; }
+    .h-\[100dvh\] { height: 100%; height: 100dvh; }
+    .h-\[45\%\] { height: 45%; }
+    .h-1\.5 { height: 6px; }
+    .h-2\.5 { height: 10px; }
+    .h-3 { height: 12px; }
+    .h-3\.5 { height: 14px; }
+    .h-4 { height: 16px; }
+    .h-5 { height: 20px; }
+    .h-7 { height: 28px; }
+    .h-8 { height: 32px; }
+    .h-9 { height: 36px; }
+    .h-16 { height: 64px; }
+    .h-48 { height: 192px; }
+    .h-56 { height: 224px; }
+
+    .p-0\.5 { padding: 2px; }
+    .p-1 { padding: 4px; }
+    .p-1\.5 { padding: 6px; }
+    .p-2 { padding: 8px; }
+    .p-2\.5 { padding: 10px; }
+    .p-3 { padding: 12px; }
+    .p-3\.5 { padding: 14px; }
+    .p-4 { padding: 16px; }
+    .p-6 { padding: 24px; }
+    .px-0\.5 { padding-left: 2px; padding-right: 2px; }
+    .px-1 { padding-left: 4px; padding-right: 4px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-3\.5 { padding-left: 14px; padding-right: 14px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+    .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
+    .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .py-3\.5 { padding-top: 14px; padding-bottom: 14px; }
+    .pt-2 { padding-top: 8px; }
+    .pt-2\.5 { padding-top: 10px; }
+    .pb-1 { padding-bottom: 4px; }
+    .pb-3 { padding-bottom: 12px; }
+    .pb-4 { padding-bottom: 16px; }
+
+    .m-0 { margin: 0; }
+    .my-0\.5 { margin-top: 2px; margin-bottom: 2px; }
+    .my-1 { margin-top: 4px; margin-bottom: 4px; }
+    .my-2 { margin-top: 8px; margin-bottom: 8px; }
+    .mt-0\.5 { margin-top: 2px; }
+    .mt-1 { margin-top: 4px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-0\.5 { margin-bottom: 2px; }
+    .mb-1 { margin-bottom: 4px; }
+    .mb-1\.5 { margin-bottom: 6px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-2\.5 { margin-bottom: 10px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mb-4 { margin-bottom: 16px; }
+    .mb-5 { margin-bottom: 20px; }
+    .ml-2 { margin-left: 8px; }
+
+    .space-y-1 > * + * { margin-top: 4px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .leading-tight { line-height: 1.25; }
+
+    .text-\[7px\] { font-size: 7px; }
+    .text-\[8px\] { font-size: 8px; }
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-base { font-size: 16px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 20px; }
+    .text-2xl { font-size: 24px; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+
+    .rounded { border-radius: 4px; }
+    .rounded-md { border-radius: 6px; }
+    .rounded-lg { border-radius: 8px; }
+    .rounded-xl { border-radius: 12px; }
+    .rounded-2xl { border-radius: 16px; }
+    .rounded-3xl { border-radius: 24px; }
+    .rounded-full { border-radius: 9999px; }
+
+    .border { border: 1px solid #1e293b; }
+    .border-2 { border: 2px solid #1e293b; }
+    .border-4 { border: 4px solid #1e293b; }
+    .border-x { border-left: 1px solid #1e293b; border-right: 1px solid #1e293b; }
+    .border-y { border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; }
+    .border-t { border-top: 1px solid #1e293b; }
+    .border-t-2 { border-top-width: 2px; border-top-style: solid; }
+    .border-b { border-bottom: 1px solid #1e293b; }
+    .border-transparent { border-color: transparent; }
+
+    .border-slate-600 { border-color: #475569; }
+    .border-slate-700, .border-slate-700\/80 { border-color: #334155; }
+    .border-slate-800, .border-slate-800\/60, .border-slate-800\/90 { border-color: #1e293b; }
+    .border-\[\#5ce1e6\], .border-\[\#5ce1e6\]\/40, .border-\[\#5ce1e6\]\/60 { border-color: rgba(92, 225, 230, 0.55); }
+    .border-\[\#ff7b29\] { border-color: #ff7b29; }
+    .border-amber-200 { border-color: #fde68a; }
+    .border-amber-400, .border-amber-400\/30, .border-amber-400\/40, .border-amber-400\/50 { border-color: rgba(251, 191, 36, 0.5); }
+    .border-cyan-200 { border-color: #a5f3fc; }
+    .border-purple-400\/40 { border-color: rgba(192, 132, 252, 0.4); }
+    .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.4); }
+
+    .bg-\[\#040509\]\/90 { background-color: rgba(4, 5, 9, 0.92); }
+    .bg-\[\#040509\]\/94 { background-color: rgba(4, 5, 9, 0.95); }
+    .bg-\[\#040509\]\/95 { background-color: rgba(4, 5, 9, 0.96); }
+    .bg-\[\#070910\] { background-color: #070910; }
+    .bg-\[\#070910\]\/90 { background-color: rgba(7, 9, 16, 0.9); }
+    .bg-\[\#070910\]\/95 { background-color: rgba(7, 9, 16, 0.95); }
+    .bg-\[\#0b0e17\] { background-color: #0b0e17; }
+    .bg-\[\#0b0e17\]\/70 { background-color: rgba(11, 14, 23, 0.7); }
+    .bg-\[\#0b0e17\]\/85 { background-color: rgba(11, 14, 23, 0.85); }
+    .bg-\[\#0b0e17\]\/90 { background-color: rgba(11, 14, 23, 0.9); }
+    .bg-\[\#131926\] { background-color: #131926; }
+    .bg-\[\#131926\]\/50 { background-color: rgba(19, 25, 38, 0.5); }
+    .bg-\[\#131926\]\/95 { background-color: rgba(19, 25, 38, 0.95); }
+    .bg-\[\#5ce1e6\] { background-color: #5ce1e6; }
+    .bg-\[\#ff7b29\] { background-color: #ff7b29; }
+    .bg-\[\#0e7490\] { background-color: #0e7490; }
+    .bg-slate-700 { background-color: #334155; }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-900 { background-color: #0f172a; }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.12); }
+    .bg-cyan-500\/10 { background-color: rgba(6, 182, 212, 0.12); }
+    .bg-cyan-500\/15 { background-color: rgba(6, 182, 212, 0.16); }
+    .bg-cyan-500\/20 { background-color: rgba(6, 182, 212, 0.22); }
+    .bg-cyan-950\/70 { background-color: rgba(8, 51, 68, 0.7); }
+    .bg-purple-500 { background-color: #a855f7; }
+    .bg-purple-500\/10 { background-color: rgba(168, 85, 247, 0.12); }
+    .bg-orange-500\/20 { background-color: rgba(249, 115, 22, 0.2); }
+    .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.15); }
+    .bg-emerald-700 { background-color: #047857; }
+
+    .bg-gradient-to-b { background-image: linear-gradient(to bottom, #0f1524, #070910); }
+    .bg-gradient-to-r { background-image: linear-gradient(to right, #5ce1e6, #38bdf8, #a855f7); }
+
+    .text-white { color: #ffffff; }
+    .text-\[\#070910\] { color: #070910; }
+    .text-\[\#e8e6df\], .text-\[\#e8e6df\]\/90 { color: #e8e6df; }
+    .text-\[\#5ce1e6\] { color: #5ce1e6; }
+    .text-\[\#ff7b29\] { color: #ff7b29; }
+    .text-cyan-100 { color: #cffafe; }
+    .text-cyan-200 { color: #a5f3fc; }
+    .text-amber-200\/80 { color: #fde68a; }
+    .text-amber-300, .text-amber-300\/80 { color: #fcd34d; }
+    .text-amber-400 { color: #fbbf24; }
+    .text-purple-200 { color: #e9d5ff; }
+    .text-purple-300 { color: #d8b4fe; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-900 { color: #0f172a; }
+
+    .opacity-40 { opacity: 0.4; }
+    .opacity-50 { opacity: 0.5; }
+    .opacity-80 { opacity: 0.8; }
+    .grayscale { filter: grayscale(1); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85); }
+    .ring-2 { box-shadow: 0 0 0 2px rgba(92, 225, 230, 0.75); }
+    .active\:scale-95:active { transform: scale(0.95); }
+    .transition { transition: all 0.15s ease; }
+
+    .font-gothic {
+      font-family: Georgia, 'Times New Roman', serif;
+      letter-spacing: 0.06em;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 4px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(11, 14, 23, 0.6); }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(92, 225, 230, 0.3); border-radius: 99px; }
+
+    /* ========================================================= */
+    /* КОСТЯШКИ КЛАССИЧЕСКОГО МАДЖОНГА (Стиль резной кости HK)   */
+    /* ========================================================= */
+    .mj-tile {
+      position: absolute;
+      border-radius: 10px;
+      transition: transform 0.12s cubic-bezier(.2,.8,.2,1), filter 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mj-tile.free {
+      background: linear-gradient(180deg, #f7f5ee 0%, #e5e0d3 82%, #cfc8b6 100%);
+      border: 2px solid #8c8270;
+      box-shadow:
+        -3px 4px 0 #3a3734,
+        -4px 8px 14px rgba(0, 0, 0, 0.85),
+        inset 0 2px 0 rgba(255, 255, 255, 0.92);
+    }
+    .mj-tile.free:active {
+      transform: translate(-1px, 2px) scale(0.96);
+    }
+
+    .mj-tile.blocked {
+      background: linear-gradient(180deg, #212738 0%, #151924 90%, #0e111a 100%);
+      border: 2px solid #2e364d;
+      box-shadow:
+        -3px 4px 0 #070910,
+        -3px 6px 10px rgba(0, 0, 0, 0.8);
+      filter: brightness(0.55) saturate(0.4);
+      cursor: not-allowed;
+    }
+
+    .mj-tile.selected {
+      transform: translate(2px, -6px) scale(1.08) !important;
+      background: linear-gradient(180deg, #ffffff 0%, #cffafe 100%) !important;
+      border-color: #5ce1e6 !important;
+      box-shadow:
+        0 0 20px rgba(92, 225, 230, 0.95),
+        -3px 6px 0 #0e7490 !important;
+      z-index: 999 !important;
+    }
+
+    @keyframes soulPairGlow {
+      0%, 100% { box-shadow: -3px 4px 0 #0e7490, 0 0 10px rgba(92, 225, 230, 0.65); border-color: #22d3ee; }
+      50% { box-shadow: -3px 4px 0 #0e7490, 0 0 22px rgba(92, 225, 230, 1); border-color: #a5f3fc; }
+    }
+    .mj-tile.pair-glow {
+      animation: soulPairGlow 0.9s infinite ease-in-out;
+      background: linear-gradient(180deg, #ecfeff 0%, #cffafe 100%);
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); box-shadow: -3px 4px 0 #92400e, 0 0 20px #eab308; border-color: #eab308; }
+    }
+    .mj-tile.hint-glow {
+      animation: hintPulse 1s infinite ease-in-out;
+    }
+
+    @keyframes noElixirShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); border-color: #ef4444; }
+      75% { transform: translateX(5px); border-color: #ef4444; }
+    }
+    .no-elixir-flash {
+      animation: noElixirShake 0.24s ease-in-out;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 2px); }
+      40% { transform: translate(4px, -2px); }
+      60% { transform: translate(-3px, -2px); }
+      80% { transform: translate(3px, 2px); }
+    }
+    .shake { animation: screenShake 0.24s ease-in-out; }
+
+    @keyframes cardFlipIn {
+      0% { transform: scale(0.35) rotateY(85deg); opacity: 0; }
+      70% { transform: scale(1.06) rotateY(-8deg); opacity: 1; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+    .card-reveal { animation: cardFlipIn 0.36s cubic-bezier(.2,.9,.3,1.1) forwards; }
+
+    .soul-vessel-fill {
+      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #5ce1e6 100%);
+      box-shadow: 0 0 12px rgba(92, 225, 230, 0.85);
+    }
+
+    .rarity-common    { border-color: #64748b; background: linear-gradient(180deg, #1b2234 0%, #0f131f 100%); }
+    .rarity-rare      { border-color: #ff7b29; background: linear-gradient(180deg, #33190d 0%, #141016 100%); }
+    .rarity-epic      { border-color: #a855f7; background: linear-gradient(180deg, #271544 0%, #120d21 100%); }
+    .rarity-legendary {
+      border-color: #5ce1e6;
+      background: linear-gradient(135deg, #0d2f3a 0%, #20153d 55%, #3d2810 100%);
+      box-shadow: 0 0 16px rgba(92, 225, 230, 0.35);
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center">
+
+  <!-- Перехватчик критических ошибок запуска (показывается только при сбое) -->
+  <div id="runtime-error-box" class="hidden absolute top-2 left-2 right-2 z-[60] bg-[#070910] border-2 border-[#ff7b29] text-[#ff7b29] text-xs p-3 rounded-xl shadow-2xl"></div>
+
+  <!-- ОСНОВНОЙ ВЕРТИКАЛЬНЫЙ КОНТЕЙНЕР (ОДНА РУКА В МЕТРО) -->
+  <div id="app-shell" class="relative w-full max-w-[480px] h-[100dvh] flex flex-col bg-[#0b0e17] shadow-2xl overflow-hidden border-x border-slate-800/90">
+
+    <!-- ========================================================= -->
+    <!-- ЭКРАН 1: ГЛАВНОЕ ЛОББИ (КАМПАНИЯ / КОЛОДА / СУНДУКИ)      -->
+    <!-- ========================================================= -->
+    <div id="lobby-view" class="flex-1 flex flex-col h-full overflow-hidden">
+
+      <!-- Верхняя панель ресурсов -->
+      <header class="flex items-center justify-between px-3.5 py-2.5 bg-[#070910] border-b border-slate-800/90 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="bg-amber-500/10 border border-amber-400/40 px-2.5 py-1 rounded-xl flex items-center gap-1.5" title="Гео (золото для улучшений)">
+            <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="#78350f"/></svg>
+            <span id="hud-gold" class="text-amber-300 font-black text-xs">150</span>
+          </div>
+          <div class="bg-cyan-500/10 border border-[#5ce1e6]/40 px-2.5 py-1 rounded-xl flex items-center gap-1.5" title="Осколки Души (для открытия сундуков)">
+            <svg class="w-3.5 h-3.5 text-[#5ce1e6]" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 21,12 12,22 3,12"/></svg>
+            <span id="hud-gems" class="text-[#5ce1e6] font-black text-xs">45</span>
+          </div>
+          <div class="bg-purple-500/10 border border-purple-400/40 px-2.5 py-1 rounded-xl flex items-center gap-1.5" title="Завоёванные короны">
+            <svg class="w-3.5 h-3.5 text-purple-300" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11l5 4 4-6 4 6 5-4-2 9H5L3 7z"/></svg>
+            <span id="hud-crowns" class="text-purple-200 font-black text-xs">0</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-mute-lobby" class="w-8 h-8 rounded-xl bg-[#131926] border border-slate-700/80 flex items-center justify-center text-slate-300 active:scale-95 transition" title="Звук">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <button id="btn-reset-save" class="w-8 h-8 rounded-xl bg-[#131926] border border-slate-700/80 flex items-center justify-center text-xs text-slate-400 active:scale-95 transition" title="Сбросить прогресс">
+            ↺
+          </button>
+        </div>
+      </header>
+
+      <!-- ВКЛАДКА 1: МИРЫ, АРЕНЫ И БОЙ -->
+      <main id="tab-battle" class="flex-1 flex flex-col justify-between p-3.5 overflow-y-auto custom-scroll bg-gradient-to-b">
+        <div>
+          <div class="text-center mb-2">
+            <h1 class="font-gothic text-lg font-black text-[#e8e6df] tracking-wider">HOLLOW CLASH: MULTIVERSE</h1>
+            <p class="text-[10px] text-slate-400">Clash Royale + Классический Маджонг • 44 Героя</p>
+          </div>
+
+          <div id="worlds-selector-bar" class="grid grid-cols-4 gap-1.5 mb-2"></div>
+        </div>
+
+        <div class="bg-[#131926]/95 border border-slate-700/80 rounded-3xl p-3.5 shadow-2xl relative overflow-hidden">
+          <div id="world-levels-bar" class="grid grid-cols-5 gap-1 mb-3"></div>
+
+          <div class="flex items-center justify-between mb-1.5">
+            <div>
+              <div id="lobby-world-subtitle" class="text-[10px] font-bold text-[#5ce1e6] uppercase tracking-wider">Мир 1 • Королевская Арена</div>
+              <div id="lobby-level-title" class="text-base font-black text-[#e8e6df]">Этап 1-1: Учебный Мост</div>
+            </div>
+            <div id="lobby-boss-badge" class="hidden px-2.5 py-1 rounded-xl bg-orange-500/20 border border-[#ff7b29] text-[#ff7b29] text-[10px] font-black uppercase">
+              БОСС МИРА
+            </div>
+          </div>
+
+          <div class="bg-[#0b0e17]/85 rounded-2xl p-2.5 mb-2.5 border border-slate-800/90 text-xs text-slate-300 space-y-1">
+            <div id="lobby-mj-info">• Пирамида Маджонга: <b>2 яруса (14 костяшек)</b></div>
+            <div id="lobby-enemies-info">• Враги на линиях: <b>Гоблины</b></div>
+          </div>
+
+          <div class="flex items-center justify-between bg-amber-500/10 border border-amber-400/30 rounded-2xl p-2">
+            <div class="flex items-center gap-2.5">
+              <canvas id="lobby-reward-chest-canvas" width="38" height="38" class="shrink-0"></canvas>
+              <div>
+                <div class="text-[9px] font-bold text-amber-300/80 uppercase">Трофей за победу</div>
+                <div id="lobby-reward-chest-name" class="text-xs font-black text-[#e8e6df]">Деревянный сундук + 45 Гео</div>
+              </div>
+            </div>
+            <span id="lobby-reward-gems" class="text-xs font-black text-[#5ce1e6]">+6 Оск.</span>
+          </div>
+        </div>
+
+        <div class="my-2">
+          <div class="flex items-center justify-between mb-1 px-1">
+            <span class="text-[11px] font-extrabold text-slate-300 uppercase">Боевая колода (8/8)</span>
+            <span id="lobby-avg-elixir" class="text-[11px] font-extrabold text-[#5ce1e6]">Ср. Душа: 2.3</span>
+          </div>
+          <div id="lobby-deck-preview" class="grid grid-cols-4 gap-1.5 bg-[#070910] p-2 rounded-2xl border border-slate-800/90"></div>
+        </div>
+
+        <button id="btn-play-stage" class="w-full py-3.5 rounded-2xl bg-gradient-to-r text-[#070910] font-black text-sm tracking-wide uppercase shadow-xl active:scale-95 transition flex items-center justify-center gap-2">
+          <span>В БОЙ • <span id="btn-play-stage-code">1-1</span></span>
+        </button>
+      </main>
+
+      <!-- ВКЛАДКА 2: КОЛОДА И КОЛЛЕКЦИЯ (44 ГЕРОЯ И ЗАКЛИНАНИЯ) -->
+      <main id="tab-deck" class="hidden flex-1 flex flex-col overflow-hidden bg-[#0b0e17]">
+        <div class="p-3 bg-[#070910] border-b border-slate-800 shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-black text-[#e8e6df] uppercase tracking-wide">Боевая колода (8 карт)</h2>
+              <p class="text-[10px] text-slate-400">Нажми на карту для прокачки или замены слота</p>
+            </div>
+            <div class="bg-cyan-500/10 border border-[#5ce1e6]/40 px-2.5 py-1 rounded-xl text-right">
+              <div class="text-[9px] text-[#5ce1e6] font-bold uppercase">Ср. Душа</div>
+              <div id="deck-avg-cost" class="text-xs font-black text-cyan-200">2.3</div>
+            </div>
+          </div>
+
+          <div id="active-deck-grid" class="grid grid-cols-4 gap-1.5"></div>
+        </div>
+
+        <div class="px-3 pt-2.5 pb-1 bg-[#0b0e17] shrink-0">
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="text-xs font-black text-slate-300 uppercase">Коллекция (<span id="unlocked-count">8</span>/44)</h3>
+            <div id="universe-filter-bar" class="flex gap-1">
+              <button data-ufilter="all" class="ufilter-btn px-2 py-0.5 rounded-lg text-[10px] font-black bg-[#5ce1e6] text-[#070910]">Все</button>
+              <button data-ufilter="Clash Royale" class="ufilter-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#131926] text-slate-300">CR</button>
+              <button data-ufilter="Hollow Knight" class="ufilter-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#131926] text-slate-300">HK</button>
+              <button data-ufilter="PvZ" class="ufilter-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#131926] text-slate-300">PvZ</button>
+              <button data-ufilter="Fortnite" class="ufilter-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#131926] text-slate-300">FN</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scroll px-3 pb-4">
+          <div id="collection-grid" class="grid grid-cols-4 gap-2"></div>
+        </div>
+      </main>
+
+      <!-- ВКЛАДКА 3: СУНДУКИ И ТЕМАТИЧЕСКИЕ НАБОРЫ -->
+      <main id="tab-chests" class="hidden flex-1 overflow-y-auto custom-scroll p-3.5 bg-[#0b0e17] space-y-4">
+        <div>
+          <h2 class="text-base font-black text-[#e8e6df] uppercase tracking-wide">Сундуки и Реликвии</h2>
+          <p class="text-xs text-slate-400">Открывай трофейные и тематические сундуки с повышенным шансом!</p>
+        </div>
+
+        <div class="bg-[#131926] border border-[#5ce1e6]/40 rounded-2xl p-3 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <canvas id="free-chest-canvas" width="46" height="46" class="shrink-0"></canvas>
+            <div>
+              <div class="text-xs font-black text-[#5ce1e6] uppercase">Дар Путника (Бесплатно)</div>
+              <div id="free-chest-sub" class="text-[11px] text-slate-300">Готов к открытию! (5 карт + Гео)</div>
+            </div>
+          </div>
+          <button id="btn-open-free-chest" class="px-3.5 py-2 rounded-xl bg-[#5ce1e6] text-[#070910] font-black text-xs uppercase shadow-lg active:scale-95 transition">
+            Открыть
+          </button>
+        </div>
+
+        <div>
+          <div class="text-xs font-black text-slate-300 uppercase mb-2">Трофейные сундуки (<span id="earned-chests-count">0</span>)</div>
+          <div id="earned-chests-list" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div>
+          <div class="text-xs font-black text-slate-300 uppercase mb-2">Алтарь призыва (Классика и Вселенные)</div>
+          <div id="shop-chests-grid" class="grid grid-cols-2 gap-2.5 pb-3"></div>
+        </div>
+      </main>
+
+      <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+      <nav class="grid grid-cols-3 bg-[#070910] border-t border-slate-800/90 shrink-0">
+        <button data-tab="battle" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center text-[#5ce1e6] border-t-2 border-[#5ce1e6] bg-[#131926]/50">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>
+          <span class="text-[11px] font-black mt-1">АРЕНА</span>
+        </button>
+        <button data-tab="deck" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center text-slate-400 border-t-2 border-transparent">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          <span class="text-[11px] font-extrabold mt-1">КОЛОДА (44)</span>
+        </button>
+        <button data-tab="chests" class="nav-tab-btn relative py-2.5 flex flex-col items-center justify-center text-slate-400 border-t-2 border-transparent">
+          <span id="chest-nav-badge" class="hidden absolute top-1.5 right-7 w-4 h-4 rounded-full bg-[#ff7b29] text-[#070910] text-[9px] font-black flex items-center justify-center">1</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 12h18"/><path d="M10 10h4v4h-4z"/></svg>
+          <span class="text-[11px] font-extrabold mt-1">СУНДУКИ</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ЭКРАН 2: БОЕВАЯ АРЕНА CLASH ROYALE (45%) + МАДЖОНГ (55%)  -->
+    <!-- ========================================================= -->
+    <div id="battle-view" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+
+      <header class="flex items-center justify-between px-3 py-1.5 bg-[#070910] border-b border-slate-800 shrink-0 z-30">
+        <div class="flex items-center gap-2">
+          <button id="btn-quit-battle" class="px-2 py-1 rounded-xl bg-[#131926] border border-slate-700 text-slate-300 text-[11px] font-extrabold active:scale-95">
+            ✕ Выход
+          </button>
+          <div id="battle-stage-pill" class="bg-cyan-950/70 border border-[#5ce1e6]/40 px-2 py-1 rounded-xl text-[11px] font-black text-[#5ce1e6]">
+            1-1
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 bg-[#131926] border border-slate-700/80 px-3 py-0.5 rounded-xl">
+          <span id="battle-player-crowns" class="text-sm font-black text-[#5ce1e6]">0</span>
+          <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11l5 4 4-6 4 6 5-4-2 9H5L3 7z"/></svg>
+          <span id="battle-enemy-crowns" class="text-sm font-black text-[#ff7b29]">0</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span id="battle-timer" class="text-xs font-black text-[#e8e6df] bg-[#131926] px-2 py-1 rounded-lg border border-slate-800">
+            02:30
+          </span>
+          <button id="btn-mute-battle" class="w-7 h-7 rounded-xl bg-[#131926] border border-slate-700 flex items-center justify-center text-slate-300">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ВЕРХНИЕ 45%: ПОЛНОЦЕННАЯ АРЕНА CLASH ROYALE -->
+      <section id="arena-wrap" class="relative h-[45%] w-full overflow-hidden shrink-0">
+        <canvas id="battle-canvas" class="block w-full h-full"></canvas>
+
+        <div class="absolute inset-0 grid grid-cols-3 z-10">
+          <div data-lane="0" class="lane-tap cursor-pointer"></div>
+          <div data-lane="1" class="lane-tap cursor-pointer"></div>
+          <div data-lane="2" class="lane-tap cursor-pointer"></div>
+        </div>
+
+        <div id="boss-hud-bar" class="hidden absolute top-2 left-2 z-20 w-[56%] bg-[#070910]/90 border border-[#ff7b29] rounded-xl px-2.5 py-1 shadow-lg pointer-events-none">
+          <div class="flex justify-between items-center text-[9px] font-black text-[#ff7b29] uppercase mb-0.5">
+            <span id="boss-hud-name">БОСС МИРА</span>
+            <span id="boss-hud-hp">1500 / 1500</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+            <div id="boss-hud-fill" class="h-full" style="width: 100%; background: linear-gradient(to right, #dc2626, #ff7b29);"></div>
+          </div>
+        </div>
+
+        <button id="btn-lane-mode" class="absolute top-2 right-2 z-20 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-[#5ce1e6] text-[#070910] shadow-lg border border-cyan-200 active:scale-95 transition">
+          АВТО-ЛИНИЯ
+        </button>
+
+        <div id="battle-combo-banner" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-20 bg-[#070910]/95 border border-amber-400 text-amber-300 font-black text-[10px] px-3 py-0.5 rounded-full shadow-lg whitespace-nowrap pointer-events-none">
+          РЕЗОНАНС ДУШИ x2! УСИЛЕННЫЙ ПРИЗЫВ!
+        </div>
+      </section>
+
+      <!-- ПОЛОСА СОСУДА ДУШИ (ЭЛИКСИР 0-10) -->
+      <section id="elixir-bar-section" class="px-3 py-1.5 bg-[#070910] border-y border-slate-800 shrink-0 flex items-center gap-2 z-20">
+        <div class="flex-1">
+          <div class="flex justify-between items-center text-[11px] font-bold mb-0.5">
+            <span class="text-[#5ce1e6] flex items-center gap-1">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              ДУША / ЭЛИКСИР
+            </span>
+            <span class="text-cyan-200 font-black"><span id="battle-elixir-num">6</span> / 10</span>
+          </div>
+          <div class="relative w-full h-3 bg-[#131926] rounded-full overflow-hidden border border-slate-700 p-0.5">
+            <div id="battle-elixir-bar" class="h-full rounded-full soul-vessel-fill transition" style="width: 60%;"></div>
+          </div>
+        </div>
+
+        <button id="btn-mj-hint" class="bg-[#131926] active:scale-95 border border-slate-600 rounded-xl px-2.5 py-1.5 text-[10px] font-extrabold text-amber-300">
+          Ход
+        </button>
+        <button id="btn-mj-shuffle" class="bg-[#131926] active:scale-95 border border-slate-600 rounded-xl px-2.5 py-1.5 text-[10px] font-extrabold text-[#5ce1e6]">
+          Мешать
+        </button>
+      </section>
+
+      <!-- НИЖНИЕ 55%: КЛАССИЧЕСКИЙ МНОГОСЛОЙНЫЙ МАДЖОНГ SOLITAIRE -->
+      <section class="relative flex-1 bg-gradient-to-b flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-3 py-1 bg-[#0b0e17]/70 border-b border-slate-800/60 shrink-0">
+          <span id="mj-status-bar" class="text-[11px] font-bold text-[#e8e6df]/90 truncate">
+            Выбирай свободные крайние костяшки и соединяй пары!
+          </span>
+          <span id="battle-pairs-left" class="text-[10px] font-black text-[#5ce1e6] ml-2 shrink-0">
+            Пар: 7
+          </span>
+        </div>
+
+        <div id="mahjong-board-stage" class="relative flex-1 w-full overflow-hidden"></div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛКА 1: ИНСПЕКТОР КАРТЫ (ПРОКАЧКА И ЗАМЕНА СЛОТА)      -->
+    <!-- ========================================================= -->
+    <div id="card-modal" class="hidden absolute inset-0 z-50 bg-[#040509]/90 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-[#131926] border-2 border-slate-700 rounded-3xl p-4 shadow-2xl">
+        <div class="flex items-start justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <div id="modal-card-art-box" class="w-16 h-16 rounded-2xl border-2 flex items-center justify-center shadow-lg overflow-hidden">
+              <canvas id="modal-card-canvas" width="60" height="60"></canvas>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="modal-card-rarity" class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-slate-800 text-amber-300">Обычная</span>
+                <span id="modal-card-universe" class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-900 text-slate-300">Clash Royale</span>
+              </div>
+              <h3 id="modal-card-name" class="text-lg font-black text-[#e8e6df] mt-0.5">Рыцарь</h3>
+              <div class="text-xs font-bold text-[#5ce1e6]">Цена: <span id="modal-card-cost">3</span> Души • Ур. <span id="modal-card-lvl">1</span></div>
+            </div>
+          </div>
+          <button id="btn-close-card-modal" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 font-black">✕</button>
+        </div>
+
+        <p id="modal-card-desc" class="text-xs text-slate-300 bg-[#0b0e17]/90 p-2.5 rounded-xl border border-slate-800 mb-3"></p>
+        <div id="modal-card-stats" class="grid grid-cols-2 gap-2 text-xs mb-3"></div>
+
+        <div class="mb-3">
+          <div class="flex justify-between text-[11px] font-bold mb-1">
+            <span class="text-slate-400">Карты для улучшения:</span>
+            <span id="modal-card-copies" class="text-[#5ce1e6]">2 / 2</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#0b0e17] rounded-full overflow-hidden">
+            <div id="modal-card-progress" class="h-full bg-[#5ce1e6] rounded-full" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <button id="btn-upgrade-card" class="w-full py-2.5 rounded-xl bg-amber-400 text-[#070910] font-black text-xs uppercase mb-2.5 active:scale-95 transition">
+          Улучшить за 60 Гео
+        </button>
+
+        <div id="modal-swap-section" class="border-t border-slate-800 pt-2.5">
+          <div class="text-[10px] font-extrabold text-slate-400 uppercase mb-1.5 text-center">
+            Выбери слот в колоде (8 карт) для замены:
+          </div>
+          <div id="modal-swap-slots" class="grid grid-cols-4 gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛКА 2: ПОШАГОВОЕ ОТКРЫТИЕ СУНДУКА                     -->
+    <!-- ========================================================= -->
+    <div id="chest-open-modal" class="hidden absolute inset-0 z-50 bg-[#040509]/95 flex flex-col items-center justify-between p-6 text-center">
+      <div class="mt-4">
+        <div id="chest-open-title" class="font-gothic text-xl font-black text-amber-300 uppercase tracking-wider">Золотой сундук</div>
+        <div class="text-xs text-slate-400 mt-1">Тапай по экрану, чтобы открыть награды!</div>
+      </div>
+
+      <div id="chest-stage-area" class="flex-1 flex flex-col items-center justify-center w-full cursor-pointer">
+        <canvas id="chest-big-canvas" width="150" height="150" class="mb-4 transition"></canvas>
+        <div id="chest-reward-reveal" class="hidden flex flex-col items-center"></div>
+      </div>
+
+      <div class="w-full max-w-xs mb-4 flex items-center justify-between bg-[#131926] border border-slate-800 px-4 py-3 rounded-2xl">
+        <span class="text-xs font-bold text-slate-400">Осталось внутри:</span>
+        <span id="chest-remaining-badge" class="px-3 py-1 rounded-xl bg-[#5ce1e6] text-[#070910] font-black text-sm">4</span>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛКА 3: РЕЗУЛЬТАТ БОЯ НА АРЕНЕ                         -->
+    <!-- ========================================================= -->
+    <div id="battle-result-modal" class="hidden absolute inset-0 z-50 bg-[#040509]/94 flex flex-col items-center justify-center p-6 text-center">
+      <div id="result-crowns-row" class="flex items-center justify-center gap-2 mb-2"></div>
+      <h2 id="result-title" class="font-gothic text-2xl font-black text-[#e8e6df] uppercase tracking-wider">ПОБЕДА НА АРЕНЕ!</h2>
+      <p id="result-subtitle" class="text-xs text-slate-300 max-w-xs mt-1 mb-4">
+        Башни противника разрушены!
+      </p>
+
+      <div id="result-rewards-box" class="w-full max-w-xs bg-[#131926] border border-slate-800 rounded-2xl p-4 mb-5 space-y-2.5">
+        <div class="flex justify-between text-xs font-bold">
+          <span class="text-slate-400">Гео (золото):</span>
+          <span id="res-gold" class="text-amber-300 font-black">+50</span>
+        </div>
+        <div class="flex justify-between text-xs font-bold">
+          <span class="text-slate-400">Осколки Души:</span>
+          <span id="res-gems" class="text-[#5ce1e6] font-black">+8</span>
+        </div>
+        <div class="flex justify-between items-center text-xs font-bold border-t border-slate-800 pt-2">
+          <span class="text-slate-400">Трофейный сундук:</span>
+          <div class="flex items-center gap-1.5">
+            <canvas id="res-chest-canvas" width="28" height="28"></canvas>
+            <span id="res-chest-name" class="text-emerald-300 font-black">Серебряный</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-result-continue" class="w-full max-w-xs py-3.5 rounded-2xl bg-gradient-to-r text-[#070910] font-black text-sm uppercase shadow-lg active:scale-95 transition">
+        ПРОДОЛЖИТЬ
+      </button>
+    </div>
+
+    <!-- Всплывающее уведомление -->
+    <div id="toast-msg" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[60] bg-[#070910]/95 border border-[#5ce1e6] text-[#5ce1e6] text-xs font-extrabold px-4 py-2 rounded-full shadow-2xl whitespace-nowrap pointer-events-none">
+      Уведомление
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 0. ПЕРЕХВАТ ОШИБОК И БЕЗОПАСНОЕ ХРАНИЛИЩЕ ДЛЯ SANDBOX IFRAME
+    // =========================================================
+    function showRuntimeError(msg) {
+      try {
+        const box = document.getElementById('runtime-error-box');
+        if (box) {
+          box.textContent = 'Ошибка запуска: ' + msg;
+          box.classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    // Универсальный тач-фикс для iOS Safari и Telegram QuickLook WebView
+    (function setupMobileTapBridge() {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchStartTime = 0;
+      let lastTouchHandledAt = 0;
+
+      document.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+      }, { passive: true, capture: true });
+
+      document.addEventListener('touchend', function (e) {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
+        const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+        const dt = Date.now() - touchStartTime;
+
+        if (dx > 16 || dy > 16 || dt > 650) return;
+
+        const target = e.target && e.target.closest
+          ? e.target.closest('button, .mj-tile, .lane-tap, .nav-tab-btn, .ufilter-btn, #chest-stage-area')
+          : null;
+
+        if (!target || target.disabled) return;
+
+        lastTouchHandledAt = Date.now();
+        if (typeof target.onclick === 'function') {
+          e.preventDefault();
+          target.onclick.call(target, e);
+        } else {
+          target.click();
+        }
+      }, { passive: false, capture: true });
+
+      document.addEventListener('click', function (e) {
+        if (Date.now() - lastTouchHandledAt < 420) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
+      }, true);
+    })();
+
+    window.addEventListener('error', function (ev) {
+      showRuntimeError((ev && ev.message) ? ev.message : 'Неизвестная ошибка скрипта');
+    });
+
+    window.addEventListener('unhandledrejection', function (ev) {
+      showRuntimeError((ev && ev.reason) ? String(ev.reason) : 'Ошибка Promise');
+    });
+
+    const safeStorage = (() => {
+      const mem = {};
+      return {
+        getItem(key) {
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              const val = window.localStorage.getItem(key);
+              if (val !== null) return val;
+            }
+          } catch (e) {}
+          return Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : null;
+        },
+        setItem(key, value) {
+          mem[key] = String(value);
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              window.localStorage.setItem(key, String(value));
+            }
+          } catch (e) {}
+        }
+      };
+    })();
+
+    /**
+     * HOLLOW CLASH: MULTIVERSE (Автономная офлайн-сборка)
+     */
+
+    // =========================================================
+    // 1. ЗВУКОВОЙ ДВИЖОК (Web Audio API)
+    // =========================================================
+    const SFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function play(freq, type = 'sine', dur = 0.1, vol = 0.08, endFreq = null) {
+        if (muted) return;
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume();
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + dur);
+          gain.gain.setValueAtTime(vol, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      return {
+        toggle() { muted = !muted; return !muted; },
+        isMuted() { return muted; },
+        click() { play(560, 'triangle', 0.06, 0.07, 740); },
+        blocked() { play(145, 'sawtooth', 0.12, 0.08, 90); },
+        match(combo = 1) {
+          const f = 500 + Math.min(combo, 5) * 60;
+          play(f, 'sine', 0.12, 0.11, f * 1.38);
+          setTimeout(() => play(f * 1.5, 'triangle', 0.14, 0.08), 55);
+        },
+        slash() { play(330, 'triangle', 0.07, 0.05, 130); },
+        shoot() { play(660, 'sine', 0.06, 0.04, 310); },
+        boom() { play(115, 'sawtooth', 0.34, 0.16, 32); },
+        towerDown() {
+          play(180, 'sawtooth', 0.25, 0.16, 65);
+          setTimeout(() => play(120, 'square', 0.3, 0.14, 45), 110);
+        },
+        chestTap() { play(440, 'triangle', 0.1, 0.11, 700); },
+        chestRare() {
+          play(523, 'triangle', 0.12, 0.12);
+          setTimeout(() => play(659, 'triangle', 0.12, 0.12), 80);
+          setTimeout(() => play(880, 'triangle', 0.25, 0.15), 160);
+        },
+        win() {
+          play(440, 'triangle', 0.14, 0.13);
+          setTimeout(() => play(554, 'triangle', 0.14, 0.13), 100);
+          setTimeout(() => play(659, 'triangle', 0.28, 0.16), 200);
+        },
+        lose() { play(220, 'sawtooth', 0.42, 0.15, 65); }
+      };
+    })();
+
+    // =========================================================
+    // 2. БАЗА ИЗ 44 ПЕРСОНАЖЕЙ И ЗАКЛИНАНИЙ (CR • HK • PVZ • FN)
+    // =========================================================
+    const RARITY_META = {
+      common:    { label: 'Обычная',     badge: 'bg-slate-700 text-slate-200',     border: 'rarity-common',    accent: '#94a3b8' },
+      rare:      { label: 'Редкая',      badge: 'bg-[#ff7b29] text-[#070910]',     border: 'rarity-rare',      accent: '#ff7b29' },
+      epic:      { label: 'Эпическая',   badge: 'bg-purple-500 text-white',        border: 'rarity-epic',      accent: '#a855f7' },
+      legendary: { label: 'Легендарная', badge: 'bg-[#5ce1e6] text-[#070910]',     border: 'rarity-legendary', accent: '#5ce1e6' }
+    };
+
+    const CARDS_DB = [
+      // 1. CLASH ROYALE (11 КАРТ)
+      { id: 'cr_knight',    universe: 'Clash Royale', name: 'Рыцарь',       rarity: 'common',    cost: 3, kind: 'unit',  hp: 310, dmg: 34, speed: 38, range: 26,  cd: 0.9,  color: '#38bdf8', desc: 'Надёжный боец ближнего боя в стальных доспехах.' },
+      { id: 'cr_archers',   universe: 'Clash Royale', name: 'Лучницы',      rarity: 'common',    cost: 3, kind: 'unit',  hp: 150, dmg: 26, speed: 42, range: 105, cd: 0.85, count: 2, color: '#f472b6', desc: 'Пара метких лучниц, прикрывающих линию издалека.' },
+      { id: 'cr_zap',       universe: 'Clash Royale', name: 'Разряд',       rarity: 'common',    cost: 2, kind: 'spell', effect: 'zap', val: 85,                     color: '#38bdf8', desc: 'Оглушает врагов на линии на 1.5с и наносит урон.' },
+      { id: 'cr_musketeer', universe: 'Clash Royale', name: 'Мушкетёр',     rarity: 'rare',      cost: 4, kind: 'unit',  hp: 210, dmg: 52, speed: 36, range: 120, cd: 1.0,  color: '#a855f7', desc: 'Дальнобойный стрелок с мощным мушкетом.' },
+      { id: 'cr_valkyrie',  universe: 'Clash Royale', name: 'Валькирия',    rarity: 'rare',      cost: 4, kind: 'unit',  hp: 370, dmg: 44, speed: 38, range: 30,  cd: 1.05, splash: 42, color: '#fb923c', desc: 'Крутится с секирой, нанося урон всем врагам вокруг.' },
+      { id: 'cr_minipekka', universe: 'Clash Royale', name: 'Мини-П.Е.К.К.А',rarity: 'rare',     cost: 4, kind: 'unit',  hp: 290, dmg: 96, speed: 46, range: 26,  cd: 1.25, color: '#22d3ee', desc: 'Сокрушительные удары мечом по одиночным целям и башням.' },
+      { id: 'cr_giant',     universe: 'Clash Royale', name: 'Гигант',       rarity: 'rare',      cost: 5, kind: 'unit',  hp: 760, dmg: 58, speed: 24, range: 28,  cd: 1.35, buildingOnly: true, color: '#d97706', desc: 'Огромный танк, игнорирует врагов и идёт прямо к башням!' },
+      { id: 'cr_fireball',  universe: 'Clash Royale', name: 'Огн. шар',     rarity: 'rare',      cost: 4, kind: 'spell', effect: 'fireball', val: 210,               color: '#f97316', desc: 'Испепеляет врагов на выбранной линии.' },
+      { id: 'cr_wizard',    universe: 'Clash Royale', name: 'Колдун',       rarity: 'epic',      cost: 5, kind: 'unit',  hp: 215, dmg: 64, speed: 36, range: 110, cd: 1.15, splash: 44, color: '#60a5fa', desc: 'Швыряет взрывные огненные шары по скоплениям врагов.' },
+      { id: 'cr_prince',    universe: 'Clash Royale', name: 'Принц',        rarity: 'epic',      cost: 5, kind: 'unit',  hp: 410, dmg: 85, speed: 54, range: 32,  cd: 1.15, color: '#facc15', desc: 'Стремительный всадник с копьём, пробивающий линию.' },
+      { id: 'cr_megaknight',universe: 'Clash Royale', name: 'Мегарыцарь',   rarity: 'legendary', cost: 6, kind: 'unit',  hp: 820, dmg: 88, speed: 34, range: 34,  cd: 1.3,  splash: 52, color: '#334155', desc: 'Тяжёлый титан в шипастых латах с мощным ударом по площади.' },
+
+      // 2. HOLLOW KNIGHT (11 КАРТ)
+      { id: 'hk_knight',    universe: 'Hollow Knight', name: 'Рыцарь Гвоздя',rarity: 'common',   cost: 2, kind: 'unit',  hp: 220, dmg: 34, speed: 46, range: 28,  cd: 0.85, color: '#e8e6df', desc: 'Сосуд Бездны с острым Гвоздём.' },
+      { id: 'hk_zote',      universe: 'Hollow Knight', name: 'Зот Могучий',  rarity: 'common',   cost: 1, kind: 'unit',  hp: 115, dmg: 16, speed: 56, range: 24,  cd: 0.72, color: '#94a3b8', desc: 'Дёшево отвлекает врагов всего за 1 единицу Души.' },
+      { id: 'hk_grub',      universe: 'Hollow Knight', name: 'Личинка',      rarity: 'common',   cost: 0, kind: 'spell', effect: 'elixir', val: 3,                   color: '#4ade80', desc: 'Спасённая личинка дарит +3 Души/Эликсира мгновенно!' },
+      { id: 'hk_quirrel',   universe: 'Hollow Knight', name: 'Квиррел',      rarity: 'rare',     cost: 3, kind: 'unit',  hp: 245, dmg: 44, speed: 52, range: 30,  cd: 0.72, color: '#38bdf8', desc: 'Стремительный фехтовальщик в маске Мономона.' },
+      { id: 'hk_dung',      universe: 'Hollow Knight', name: 'Навозн. Страж',rarity: 'rare',     cost: 4, kind: 'unit',  hp: 430, dmg: 46, speed: 36, range: 34,  cd: 1.05, splash: 40, color: '#b45309', desc: 'Героический защитник с мощным натиском по площади.' },
+      { id: 'hk_shadesoul', universe: 'Hollow Knight', name: 'Теневая Душа', rarity: 'rare',     cost: 3, kind: 'spell', effect: 'shadesoul', val: 185,              color: '#5ce1e6', desc: 'Выпускает сгусток Души, пробивающий всю линию.' },
+      { id: 'hk_hornet',    universe: 'Hollow Knight', name: 'Хорнет',       rarity: 'epic',     cost: 4, kind: 'unit',  hp: 255, dmg: 58, speed: 60, range: 48,  cd: 0.85, splash: 42, color: '#f43f5e', desc: 'Защитница Халлоунеста: молниеносные выпады Иглой.' },
+      { id: 'hk_mantis',    universe: 'Hollow Knight', name: 'Лорд Богомол', rarity: 'epic',     cost: 4, kind: 'unit',  hp: 280, dmg: 64, speed: 56, range: 44,  cd: 0.82, color: '#a855f7', desc: 'Грациозный воин племени Богомолов с дальней атакой копьём.' },
+      { id: 'hk_crystal',   universe: 'Hollow Knight', name: 'Кристал. Страж',rarity: 'epic',    cost: 4, kind: 'unit',  hp: 340, dmg: 56, speed: 30, range: 115, cd: 1.2,  color: '#e879f9', desc: 'Прожигает врагов сфокусированными кристальными лучами.' },
+      { id: 'hk_grimm',     universe: 'Hollow Knight', name: 'Мастер Гримм', rarity: 'legendary',cost: 5, kind: 'unit',  hp: 410, dmg: 78, speed: 45, range: 100, cd: 0.95, splash: 46, color: '#e11d48', desc: 'Владыка Кошмара атакует алым пламенем по площади.' },
+      { id: 'hk_purevessel',universe: 'Hollow Knight', name: 'Чистый Сосуд', rarity: 'legendary',cost: 6, kind: 'unit',  hp: 740, dmg: 95, speed: 42, range: 42,  cd: 1.05, splash: 48, color: '#f8fafc', desc: 'Идеальный сосуд с клинком чистого света и мощью Души.' },
+
+      // 3. PLANTS VS. ZOMBIES (11 КАРТ)
+      { id: 'pvz_pea',      universe: 'PvZ',           name: 'Горохострел',  rarity: 'common',   cost: 2, kind: 'unit',  hp: 135, dmg: 26, speed: 34, range: 115, cd: 0.9,  color: '#4ade80', desc: 'Классический боец дальней дистанции.' },
+      { id: 'pvz_sunflower',universe: 'PvZ',           name: 'Подсолнух',    rarity: 'common',   cost: 2, kind: 'unit',  hp: 165, dmg: 12, speed: 12, range: 60,  cd: 1.5,  auraElixir: 0.48, color: '#facc15', desc: 'Пока жив на арене, ускоряет приток Души/Эликсира!' },
+      { id: 'pvz_wallnut',  universe: 'PvZ',           name: 'Стенорех',     rarity: 'common',   cost: 2, kind: 'unit',  hp: 490, dmg: 8,  speed: 14, range: 20,  cd: 1.6,  color: '#b45309', desc: 'Живой щит с огромным запасом прочности.' },
+      { id: 'pvz_mine',     universe: 'PvZ',           name: 'Картоф. Мина', rarity: 'common',   cost: 2, kind: 'spell', effect: 'mine', val: 165,                   color: '#d97706', desc: 'Мгновенно подрывает ближайших врагов на линии.' },
+      { id: 'pvz_snowpea',  universe: 'PvZ',           name: 'Ледяной Горох',rarity: 'rare',     cost: 3, kind: 'unit',  hp: 170, dmg: 30, speed: 34, range: 115, cd: 0.95, slow: 2.4, color: '#38bdf8', desc: 'Замораживающие горошины замедляют врагов на 45%.' },
+      { id: 'pvz_repeater', universe: 'PvZ',           name: 'Двойной Горох',rarity: 'rare',     cost: 3, kind: 'unit',  hp: 185, dmg: 44, speed: 35, range: 115, cd: 0.85, color: '#22c55e', desc: 'Двойная скорострельность для плотного подавления линии.' },
+      { id: 'pvz_chomper',  universe: 'PvZ',           name: 'Зубастик',     rarity: 'rare',     cost: 4, kind: 'unit',  hp: 310, dmg: 86, speed: 40, range: 28,  cd: 1.3,  color: '#a855f7', desc: 'Наносит чудовищный урон укусами вблизи.' },
+      { id: 'pvz_cherry',   universe: 'PvZ',           name: 'Вишн. Бомба',  rarity: 'epic',     cost: 4, kind: 'spell', effect: 'cherry', val: 295,                 color: '#ef4444', desc: 'Мощнейший взрыв, сметающий толпу на линии!' },
+      { id: 'pvz_jalapeno', universe: 'PvZ',           name: 'Халапеньо',    rarity: 'epic',     cost: 4, kind: 'spell', effect: 'jalapeno', val: 250,               color: '#dc2626', desc: 'Выжигает всю линию огненной волной от базы до башни!' },
+      { id: 'pvz_torchwood',universe: 'PvZ',           name: 'Древофакел',   rarity: 'epic',     cost: 4, kind: 'unit',  hp: 460, dmg: 48, speed: 26, range: 35,  cd: 1.1,  splash: 42, color: '#ea580c', desc: 'Пылающий пень-танк, поджигающий всех вокруг.' },
+      { id: 'pvz_gargantuar',universe:'PvZ',           name: 'Гаргантюа',    rarity: 'legendary',cost: 6, kind: 'unit',  hp: 880, dmg: 105,speed: 24, range: 34,  cd: 1.45, splash: 46, color: '#65a30d', desc: 'Гигант со столбом, крушащий башни и отряды.' },
+
+      // 4. FORTNITE (11 КАРТ)
+      { id: 'fn_jonesy',    universe: 'Fortnite',      name: 'Джоунси',      rarity: 'common',   cost: 2, kind: 'unit',  hp: 155, dmg: 26, speed: 44, range: 102, cd: 0.78, color: '#38bdf8', desc: 'Стреляет очередями из штурмовой винтовки.' },
+      { id: 'fn_peely',     universe: 'Fortnite',      name: 'Банан Peely',  rarity: 'common',   cost: 2, kind: 'unit',  hp: 210, dmg: 28, speed: 48, range: 30,  cd: 0.85, color: '#facc15', desc: 'Ловкий и живучий боец ближнего боя.' },
+      { id: 'fn_slurp',     universe: 'Fortnite',      name: 'Ядрёный отвар',rarity: 'common',   cost: 2, kind: 'spell', effect: 'slurp', val: 165,                  color: '#22d3ee', desc: 'Восстанавливает здоровье всем союзникам на выбранной линии.' },
+      { id: 'fn_fishstick', universe: 'Fortnite',      name: 'Карась',       rarity: 'rare',     cost: 3, kind: 'unit',  hp: 225, dmg: 38, speed: 48, range: 85,  cd: 0.85, color: '#fb923c', desc: 'Быстрый стрелок с пистолетом-пулемётом.' },
+      { id: 'fn_cuddle',    universe: 'Fortnite',      name: 'Капитан Обним.',rarity:'rare',     cost: 3, kind: 'unit',  hp: 295, dmg: 42, speed: 42, range: 32,  cd: 0.9,  color: '#f472b6', desc: 'Крепкий штурмовик в розовом костюме.' },
+      { id: 'fn_boogie',    universe: 'Fortnite',      name: 'Буги-бомба',   rarity: 'rare',     cost: 3, kind: 'spell', effect: 'boogie', val: 3.5,                 color: '#e879f9', desc: 'Заставляет врагов на линии танцевать (полный стан на 3.5с)!' },
+      { id: 'fn_raven',     universe: 'Fortnite',      name: 'Ворон',        rarity: 'epic',     cost: 4, kind: 'unit',  hp: 260, dmg: 62, speed: 46, range: 95,  cd: 0.95, splash: 38, color: '#6366f1', desc: 'Мрачный охотник из Разлома с тёмными зарядами.' },
+      { id: 'fn_meowscles', universe: 'Fortnite',      name: 'Мяускул',     rarity: 'epic',     cost: 4, kind: 'unit',  hp: 450, dmg: 68, speed: 42, range: 30,  cd: 1.0,  color: '#f8fafc', desc: 'Мускулистый кот-тяжеловес с сокрушительными ударами.' },
+      { id: 'fn_rpg',       universe: 'Fortnite',      name: 'Ракетница',    rarity: 'epic',     cost: 4, kind: 'spell', effect: 'rocket', val: 260,                 color: '#f97316', desc: 'Прямой ракетный удар по вражеской группе на линии.' },
+      { id: 'fn_stormflip', universe: 'Fortnite',      name: 'Переворот Бури',rarity:'legendary',cost: 4, kind: 'spell', effect: 'storm', val: 320,                  color: '#9333ea', desc: 'Накрывает всю линию смертоносной Бурей!' },
+      { id: 'fn_omega',     universe: 'Fortnite',      name: 'Омега',        rarity: 'legendary',cost: 5, kind: 'unit',  hp: 540, dmg: 84, speed: 40, range: 90,  cd: 0.95, splash: 46, color: '#ef4444', desc: 'Кибер-злодей в неоновой броне с плазменным шквалом.' }
+    ];
+
+    const CARDS_MAP = Object.fromEntries(CARDS_DB.map(c => [c.id, c]));
+
+    // =========================================================
+    // 3. 8 ВИДОВ СУНДУКОВ (4 КЛАССИЧЕСКИХ + 4 ТЕМАТИЧЕСКИХ)
+    // =========================================================
+    const CHEST_TYPES = {
+      wooden:   { id: 'wooden',   name: 'Деревянный сундук',     cards: 5,  gold: [40, 65],   rareChance: 0.30, epicChance: 0.06, legChance: 0.01,  universeBias: null,            price: 0  },
+      silver:   { id: 'silver',   name: 'Серебряный сундук',     cards: 9,  gold: [75, 130],  rareChance: 0.52, epicChance: 0.16, legChance: 0.03,  universeBias: null,            price: 15 },
+      golden:   { id: 'golden',   name: 'Золотой сундук',        cards: 14, gold: [150, 240], rareChance: 0.75, epicChance: 0.34, legChance: 0.08,  universeBias: null,            price: 30 },
+      magical:  { id: 'magical',  name: 'Магический сундук',     cards: 20, gold: [260, 400], rareChance: 0.92, epicChance: 0.65, legChance: 0.22,  universeBias: null,            price: 50 },
+      soul:     { id: 'soul',     name: 'Сосуд Души (HK)',       cards: 12, gold: [120, 200], rareChance: 0.75, epicChance: 0.40, legChance: 0.12,  universeBias: 'Hollow Knight', price: 25 },
+      seed:     { id: 'seed',     name: 'Пак Семян (PvZ)',       cards: 12, gold: [120, 200], rareChance: 0.75, epicChance: 0.40, legChance: 0.12,  universeBias: 'PvZ',           price: 25 },
+      llama:    { id: 'llama',    name: 'Лама Припасов (FN)',    cards: 12, gold: [120, 200], rareChance: 0.75, epicChance: 0.40, legChance: 0.12,  universeBias: 'Fortnite',      price: 25 },
+      royalleg: { id: 'royalleg', name: 'Королевский Легенд.',   cards: 18, gold: [350, 520], rareChance: 1.00, epicChance: 0.80, legChance: 0.45,  universeBias: 'Clash Royale',  price: 60 }
+    };
+
+    // =========================================================
+    // 4. 4 ТЕМАТИЧЕСКИХ МИРА (ПО 5 ЭТАПОВ = 20 УРОВНЕЙ + 4 БОССА)
+    // =========================================================
+    const WORLDS = [
+      {
+        id: 0,
+        short: 'Мир 1: CR',
+        name: 'Королевская Арена',
+        universe: 'Clash Royale',
+        themeColors: { topGrass: '#152238', botGrass: '#111c2e', river: '#0284c7', bridge: '#78350f', path: 'rgba(232,230,223,0.06)' },
+        levels: [
+          { code: '1-1', title: 'Учебный Мост',      layers: 2, pairs: 7,  towerHp: 420, kingHp: 720,  spawnCd: 5.0, enemies: ['goblin'],                    chest: 'wooden' },
+          { code: '1-2', title: 'Костяной Ров',      layers: 2, pairs: 8,  towerHp: 500, kingHp: 850,  spawnCd: 4.5, enemies: ['goblin', 'skeleton'],        chest: 'wooden' },
+          { code: '1-3', title: 'Крепость Гоблинов', layers: 2, pairs: 9,  towerHp: 580, kingHp: 980,  spawnCd: 4.2, enemies: ['goblin', 'skeleton', 'orc'], chest: 'silver' },
+          { code: '1-4', title: 'Двойной Натиск',    layers: 3, pairs: 10, towerHp: 660, kingHp: 1120, spawnCd: 3.9, enemies: ['skeleton', 'orc'],           chest: 'silver' },
+          { code: '1-5', title: 'Король Варваров',   layers: 3, pairs: 11, towerHp: 780, kingHp: 1350, spawnCd: 4.1, enemies: ['goblin', 'orc'],             chest: 'golden', bossId: 'barbarian_king' }
+        ]
+      },
+      {
+        id: 1,
+        short: 'Мир 2: HK',
+        name: 'Забытый Перекрёсток',
+        universe: 'Hollow Knight',
+        themeColors: { topGrass: '#0d1524', botGrass: '#09101c', river: '#1e3a5f', bridge: '#334155', path: 'rgba(92,225,230,0.06)' },
+        levels: [
+          { code: '2-1', title: 'Порог Перекрёстка', layers: 2, pairs: 9,  towerHp: 650, kingHp: 1100, spawnCd: 4.2, enemies: ['crawler'],                           chest: 'silver' },
+          { code: '2-2', title: 'Деревня Богомолов', layers: 2, pairs: 10, towerHp: 740, kingHp: 1240, spawnCd: 3.9, enemies: ['crawler', 'mantis_warrior'],         chest: 'soul' },
+          { code: '2-3', title: 'Святилище Душ',     layers: 3, pairs: 10, towerHp: 820, kingHp: 1380, spawnCd: 3.7, enemies: ['mantis_warrior', 'soul_twister'],    chest: 'soul' },
+          { code: '2-4', title: 'Чёрный Храм',       layers: 3, pairs: 11, towerHp: 900, kingHp: 1520, spawnCd: 3.5, enemies: ['crawler', 'mantis_warrior', 'soul_twister'], chest: 'golden' },
+          { code: '2-5', title: 'Полый Рыцарь',      layers: 3, pairs: 12, towerHp: 1050,kingHp: 1800, spawnCd: 3.8, enemies: ['mantis_warrior', 'soul_twister'],    chest: 'magical', bossId: 'hollow_knight' }
+        ]
+      },
+      {
+        id: 2,
+        short: 'Мир 3: PvZ',
+        name: 'Газон Безумного Дейва',
+        universe: 'PvZ',
+        themeColors: { topGrass: '#0e2419', botGrass: '#0a1c13', river: '#0369a1', bridge: '#65a30d', path: 'rgba(74,222,128,0.06)' },
+        levels: [
+          { code: '3-1', title: 'Сумерки у Дома',    layers: 2, pairs: 10, towerHp: 850, kingHp: 1450, spawnCd: 3.8, enemies: ['conehead'],                          chest: 'silver' },
+          { code: '3-2', title: 'Ночной Бассейн',    layers: 3, pairs: 10, towerHp: 950, kingHp: 1600, spawnCd: 3.6, enemies: ['conehead', 'buckethead'],            chest: 'seed' },
+          { code: '3-3', title: 'Штурм Крыши',       layers: 3, pairs: 11, towerHp: 1050,kingHp: 1750, spawnCd: 3.4, enemies: ['buckethead', 'football_zombie'],     chest: 'seed' },
+          { code: '3-4', title: 'Волна Орды',        layers: 3, pairs: 12, towerHp: 1150,kingHp: 1900, spawnCd: 3.2, enemies: ['conehead', 'buckethead', 'football_zombie'], chest: 'golden' },
+          { code: '3-5', title: 'Мех Зомбосса',      layers: 3, pairs: 12, towerHp: 1300,kingHp: 2200, spawnCd: 3.5, enemies: ['buckethead', 'football_zombie'],     chest: 'magical', bossId: 'zomboss_mech' }
+        ]
+      },
+      {
+        id: 3,
+        short: 'Мир 4: FN',
+        name: 'Остров Королевской Битвы',
+        universe: 'Fortnite',
+        themeColors: { topGrass: '#1c1233', botGrass: '#130b24', river: '#7c3aed', bridge: '#4f46e5', path: 'rgba(168,85,247,0.07)' },
+        levels: [
+          { code: '4-1', title: 'Высадка в Разлом',  layers: 3, pairs: 10, towerHp: 1050,kingHp: 1800, spawnCd: 3.5, enemies: ['cube_fiend'],                        chest: 'golden' },
+          { code: '4-2', title: 'Наклонные Башни',   layers: 3, pairs: 11, towerHp: 1180,kingHp: 2000, spawnCd: 3.3, enemies: ['cube_fiend', 'marauder'],            chest: 'llama' },
+          { code: '4-3', title: 'База Ордена ОП',    layers: 3, pairs: 12, towerHp: 1300,kingHp: 2200, spawnCd: 3.1, enemies: ['marauder', 'io_guard'],              chest: 'llama' },
+          { code: '4-4', title: 'Эпицентр Бури',     layers: 3, pairs: 12, towerHp: 1450,kingHp: 2450, spawnCd: 2.9, enemies: ['cube_fiend', 'marauder', 'io_guard'],chest: 'magical' },
+          { code: '4-5', title: 'Королева Куба',     layers: 3, pairs: 12, towerHp: 1650,kingHp: 2800, spawnCd: 3.2, enemies: ['marauder', 'io_guard'],              chest: 'royalleg', bossId: 'cube_queen' }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 5. ПРОЦЕДУРНЫЙ ВЕКТОРНЫЙ РЕНДЕР СПРАЙТОВ (С ПОЛИФИЛЛОМ)
+    // =========================================================
+    function fillRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, w, h, r);
+      } else {
+        const rad = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+    }
+
+    function drawCardArtOnCanvas(canvasEl, cardId, animTime = 0, atkAnim = 0, isElite = false) {
+      if (!canvasEl) return;
+      const c = canvasEl.getContext('2d');
+      if (!c) return;
+      const w = canvasEl.width || 40;
+      const h = canvasEl.height || 40;
+      c.clearRect(0, 0, w, h);
+
+      c.save();
+      c.translate(w / 2, h / 2 + 2);
+      const scale = Math.min(w, h) / 48;
+      c.scale(scale, scale);
+
+      const card = CARDS_MAP[cardId];
+      const bob = Math.sin(animTime * 6) * 1.4;
+
+      if (isElite) {
+        c.beginPath();
+        c.arc(0, 0, 20, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(234, 179, 8, 0.25)';
+        c.fill();
+      }
+
+      if (cardId === 'hk_knight' || cardId === 'hk_purevessel' || cardId === 'hk_zote') {
+        c.fillStyle = cardId === 'hk_purevessel' ? '#e2e8f0' : (cardId === 'hk_zote' ? '#334155' : '#1e293b');
+        c.beginPath();
+        c.moveTo(-13, 15); c.lineTo(0, -4); c.lineTo(13, 15); c.closePath();
+        c.fill();
+
+        c.fillStyle = '#f1f5f9';
+        fillRoundRect(c, -10, -14 + bob, 20, 17, 5);
+        c.fill();
+        c.beginPath();
+        c.moveTo(-9, -13 + bob); c.lineTo(-11, -22 + bob); c.lineTo(-4, -14 + bob);
+        c.moveTo(9, -13 + bob);  c.lineTo(11, -22 + bob);  c.lineTo(4, -14 + bob);
+        c.fill();
+        c.fillStyle = '#070910';
+        c.beginPath();
+        c.ellipse(-4, -5 + bob, 2.5, 3.6, 0, 0, Math.PI * 2);
+        c.ellipse(4, -5 + bob, 2.5, 3.6, 0, 0, Math.PI * 2);
+        c.fill();
+        c.save();
+        c.translate(12, 0);
+        c.rotate(-0.4 + atkAnim * 1.2);
+        c.fillStyle = cardId === 'hk_purevessel' ? '#5ce1e6' : '#cbd5e1';
+        c.beginPath(); c.moveTo(-2, 4); c.lineTo(0, -18); c.lineTo(2, 4); c.fill();
+        c.restore();
+
+      } else if (cardId === 'hk_hornet' || cardId === 'hk_grimm' || cardId === 'hk_mantis' || cardId === 'hk_quirrel') {
+        c.fillStyle = cardId === 'hk_grimm' ? '#be123c' : (cardId === 'hk_mantis' ? '#7e22ce' : (cardId === 'hk_quirrel' ? '#0284c7' : '#e11d48'));
+        c.beginPath();
+        c.moveTo(-14, 16); c.lineTo(0, -6); c.lineTo(14, 16); c.closePath();
+        c.fill();
+
+        c.fillStyle = '#f8fafc';
+        c.beginPath();
+        c.ellipse(0, -6 + bob, 8, 10, 0, 0, Math.PI * 2);
+        c.fill();
+        c.beginPath();
+        c.moveTo(-6, -12 + bob); c.lineTo(-9, -23 + bob); c.lineTo(-2, -14 + bob);
+        c.moveTo(6, -12 + bob);  c.lineTo(9, -23 + bob);  c.lineTo(2, -14 + bob);
+        c.fill();
+
+        c.fillStyle = cardId === 'hk_grimm' ? '#f43f5e' : '#070910';
+        c.beginPath();
+        c.ellipse(-3.5, -5 + bob, 2, 3.2, -0.2, 0, Math.PI * 2);
+        c.ellipse(3.5, -5 + bob, 2, 3.2, 0.2, 0, Math.PI * 2);
+        c.fill();
+
+      } else if (cardId === 'hk_dung' || cardId === 'hk_crystal') {
+        c.fillStyle = cardId === 'hk_crystal' ? '#d946ef' : '#b45309';
+        fillRoundRect(c, -12, -10 + bob, 24, 24, 7); c.fill();
+        c.fillStyle = cardId === 'hk_crystal' ? '#f5d0fe' : '#fde68a';
+        c.beginPath(); c.arc(-4, -3 + bob, 2.5, 0, Math.PI * 2); c.arc(4, -3 + bob, 2.5, 0, Math.PI * 2); c.fill();
+
+      } else if (cardId === 'hk_grub' || cardId === 'hk_shadesoul') {
+        c.fillStyle = cardId === 'hk_grub' ? '#4ade80' : '#5ce1e6';
+        c.beginPath(); c.arc(0, 0 + bob, 12, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#070910';
+        c.beginPath(); c.arc(-4, -2 + bob, 2.2, 0, Math.PI * 2); c.arc(4, -2 + bob, 2.2, 0, Math.PI * 2); c.fill();
+
+      } else if (cardId.startsWith('pvz_')) {
+        if (cardId === 'pvz_wallnut') {
+          c.fillStyle = '#b45309';
+          c.strokeStyle = '#78350f';
+          c.lineWidth = 2;
+          c.beginPath(); c.ellipse(0, 1 + bob, 12, 15, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = '#ffffff';
+          c.beginPath(); c.arc(-4.5, -3 + bob, 3.5, 0, Math.PI * 2); c.arc(4.5, -3 + bob, 3.5, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#070910';
+          c.beginPath(); c.arc(-4.5, -3 + bob, 1.6, 0, Math.PI * 2); c.arc(4.5, -3 + bob, 1.6, 0, Math.PI * 2); c.fill();
+        } else if (cardId === 'pvz_cherry' || cardId === 'pvz_jalapeno' || cardId === 'pvz_mine') {
+          c.fillStyle = cardId === 'pvz_mine' ? '#d97706' : '#ef4444';
+          c.beginPath();
+          if (cardId === 'pvz_cherry') {
+            c.arc(-6, 5 + bob, 8, 0, Math.PI * 2);
+            c.arc(6, 5 + bob, 8, 0, Math.PI * 2);
+          } else {
+            c.ellipse(0, 2 + bob, 8, 14, 0.2, 0, Math.PI * 2);
+          }
+          c.fill();
+          c.strokeStyle = '#22c55e'; c.lineWidth = 2.5;
+          c.beginPath(); c.moveTo(0, -6 + bob); c.lineTo(4, -16 + bob); c.stroke();
+        } else if (cardId === 'pvz_gargantuar') {
+          c.fillStyle = '#4d7c0f';
+          fillRoundRect(c, -15, -14 + bob, 30, 28, 7); c.fill();
+          c.fillStyle = '#bef264';
+          c.beginPath(); c.arc(-6, -4 + bob, 3, 0, Math.PI * 2); c.arc(6, -4 + bob, 3, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#78350f';
+          c.fillRect(11, -18, 5, 32);
+        } else {
+          c.strokeStyle = '#15803d'; c.lineWidth = 4;
+          c.beginPath(); c.moveTo(0, 16); c.lineTo(0, -3 + bob); c.stroke();
+          const headCol = cardId === 'pvz_snowpea' ? '#38bdf8'
+            : cardId === 'pvz_sunflower' ? '#facc15'
+            : cardId === 'pvz_chomper' ? '#a855f7'
+            : cardId === 'pvz_torchwood' ? '#ea580c'
+            : '#4ade80';
+          c.fillStyle = headCol;
+          c.beginPath(); c.arc(0, -5 + bob, 11, 0, Math.PI * 2); c.fill();
+          if (cardId === 'pvz_pea' || cardId === 'pvz_snowpea' || cardId === 'pvz_repeater') {
+            c.beginPath(); c.ellipse(0, -14 + bob, 5.5, 4, 0, 0, Math.PI * 2); c.fill();
+          }
+          c.fillStyle = '#070910';
+          c.beginPath(); c.arc(-4, -6 + bob, 2.2, 0, Math.PI * 2); c.arc(4, -6 + bob, 2.2, 0, Math.PI * 2); c.fill();
+        }
+
+      } else if (cardId.startsWith('cr_')) {
+        if (cardId === 'cr_fireball' || cardId === 'cr_zap') {
+          c.fillStyle = cardId === 'cr_fireball' ? '#f97316' : '#38bdf8';
+          c.beginPath(); c.arc(0, 2 + bob, 12, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fef08a';
+          c.beginPath(); c.arc(0, 2 + bob, 6, 0, Math.PI * 2); c.fill();
+        } else {
+          c.fillStyle = card ? card.color : '#38bdf8';
+          fillRoundRect(c, -11, -3 + bob, 22, 18, 5); c.fill();
+          c.fillStyle = cardId === 'cr_minipekka' || cardId === 'cr_megaknight' ? '#1e293b' : '#fde68a';
+          c.beginPath(); c.arc(0, -8 + bob, 8.5, 0, Math.PI * 2); c.fill();
+          if (cardId === 'cr_minipekka' || cardId === 'cr_megaknight') {
+            c.fillStyle = '#22d3ee';
+            c.fillRect(-5, -10 + bob, 10, 3);
+          } else if (cardId === 'cr_prince') {
+            c.fillStyle = '#facc15';
+            c.beginPath(); c.moveTo(-7, -14 + bob); c.lineTo(0, -21 + bob); c.lineTo(7, -14 + bob); c.fill();
+          }
+          c.fillStyle = '#070910';
+          c.beginPath(); c.arc(-3, -8 + bob, 1.8, 0, Math.PI * 2); c.arc(3, -8 + bob, 1.8, 0, Math.PI * 2); c.fill();
+        }
+
+      } else {
+        if (card && card.kind === 'spell') {
+          c.fillStyle = card.color;
+          fillRoundRect(c, -10, -10 + bob, 20, 22, 6); c.fill();
+          c.fillStyle = '#ffffff';
+          c.beginPath(); c.arc(0, 1 + bob, 5, 0, Math.PI * 2); c.fill();
+        } else {
+          c.fillStyle = card ? card.color : '#38bdf8';
+          fillRoundRect(c, -11, -4 + bob, 22, 18, 5); c.fill();
+          c.fillStyle = cardId === 'fn_peely' ? '#facc15' : (cardId === 'fn_fishstick' ? '#fb923c' : (cardId === 'fn_omega' || cardId === 'fn_raven' ? '#1e1b4b' : '#fde68a'));
+          c.beginPath(); c.arc(0, -8 + bob, 8.5, 0, Math.PI * 2); c.fill();
+          c.fillStyle = cardId === 'fn_omega' ? '#ef4444' : (cardId === 'fn_raven' ? '#a855f7' : '#070910');
+          c.beginPath(); c.arc(-3.5, -8 + bob, 2.2, 0, Math.PI * 2); c.arc(3.5, -8 + bob, 2.2, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      c.restore();
+    }
+
+    function drawChestSprite(canvasEl, chestType) {
+      if (!canvasEl) return;
+      const c = canvasEl.getContext('2d');
+      if (!c) return;
+      const w = canvasEl.width || 40;
+      const h = canvasEl.height || 40;
+      c.clearRect(0, 0, w, h);
+
+      c.save();
+      c.translate(w / 2, h / 2 + 2);
+      const s = Math.min(w, h) / 48;
+      c.scale(s, s);
+
+      const palettes = {
+        wooden:   { body: '#92400e', lid: '#b45309', trim: '#78350f', lock: '#cbd5e1', glow: null },
+        silver:   { body: '#475569', lid: '#64748b', trim: '#cbd5e1', lock: '#38bdf8', glow: 'rgba(56,189,248,0.25)' },
+        golden:   { body: '#b45309', lid: '#d97706', trim: '#facc15', lock: '#fef08a', glow: 'rgba(250,204,21,0.3)' },
+        magical:  { body: '#4c1d95', lid: '#6d28d9', trim: '#e879f9', lock: '#5ce1e6', glow: 'rgba(232,121,249,0.35)' },
+        soul:     { body: '#0f172a', lid: '#1e293b', trim: '#5ce1e6', lock: '#ffffff', glow: 'rgba(92,225,230,0.4)' },
+        seed:     { body: '#14532d', lid: '#166534', trim: '#4ade80', lock: '#facc15', glow: 'rgba(74,222,128,0.35)' },
+        llama:    { body: '#701a75', lid: '#a21caf', trim: '#f0abfc', lock: '#38bdf8', glow: 'rgba(240,171,252,0.35)' },
+        royalleg: { body: '#1e1b4b', lid: '#312e81', trim: '#facc15', lock: '#5ce1e6', glow: 'rgba(92,225,230,0.45)' }
+      };
+      const pal = palettes[chestType] || palettes.wooden;
+
+      if (pal.glow) {
+        c.beginPath(); c.arc(0, 0, 21, 0, Math.PI * 2); c.fillStyle = pal.glow; c.fill();
+      }
+
+      c.fillStyle = pal.body;
+      c.strokeStyle = pal.trim;
+      c.lineWidth = 2.2;
+      fillRoundRect(c, -16, -2, 32, 17, 4); c.fill(); c.stroke();
+
+      c.fillStyle = pal.lid;
+      fillRoundRect(c, -17, -14, 34, 13, 5); c.fill(); c.stroke();
+
+      c.fillStyle = pal.trim;
+      c.fillRect(-12, -14, 3, 29);
+      c.fillRect(9, -14, 3, 29);
+
+      c.fillStyle = pal.lock;
+      fillRoundRect(c, -4, -5, 8, 8, 2); c.fill();
+
+      c.restore();
+    }
+
+    // =========================================================
+    // 6. СОХРАНЕНИЕ ПРОГРЕССА (safeStorage)
+    // =========================================================
+    const SAVE_KEY = 'hollow_clash_multiverse_v1';
+
+    function createDefaultSave() {
+      const starterDeck = [
+        'cr_knight', 'cr_archers',
+        'hk_knight', 'hk_grub',
+        'pvz_pea',   'pvz_sunflower',
+        'fn_jonesy', 'fn_slurp'
+      ];
+      const collection = {};
+      starterDeck.forEach(id => { collection[id] = { level: 1, copies: 1 }; });
+
+      return {
+        selectedWorld: 0,
+        worldProgress: [0, 0, 0, 0],
+        gold: 150,
+        gems: 45,
+        crowns: 0,
+        deck: [...starterDeck],
+        collection,
+        earnedChests: [],
+        freeChestReady: true
+      };
+    }
+
+    let playerData = (() => {
+      try {
+        const raw = safeStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.deck) && parsed.deck.length === 8) return parsed;
+        }
+      } catch (e) {}
+      return createDefaultSave();
+    })();
+
+    function saveProgress() {
+      try { safeStorage.setItem(SAVE_KEY, JSON.stringify(playerData)); } catch (e) {}
+    }
+
+    function getCardStats(cardId) {
+      const base = CARDS_MAP[cardId];
+      const owned = playerData.collection[cardId] || { level: 1, copies: 0 };
+      const mult = 1 + (owned.level - 1) * 0.14;
+      return {
+        ...base,
+        level: owned.level,
+        copies: owned.copies,
+        hp: base.hp ? Math.round(base.hp * mult) : 0,
+        dmg: base.dmg ? Math.round(base.dmg * mult) : 0,
+        val: base.val ? (['elixir', 'boogie', 'zap'].includes(base.effect) ? base.val : Math.round(base.val * mult)) : 0
+      };
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = text;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2300);
+    }
+
+    // =========================================================
+    // 7. ЛОББИ, МИРЫ, КОЛОДА И СУНДУКИ
+    // =========================================================
+    let currentUniverseFilter = 'all';
+
+    function refreshLobbyUI() {
+      document.getElementById('hud-gold').textContent = playerData.gold;
+      document.getElementById('hud-gems').textContent = playerData.gems;
+      document.getElementById('hud-crowns').textContent = playerData.crowns;
+
+      const worldsBar = document.getElementById('worlds-selector-bar');
+      worldsBar.innerHTML = '';
+      WORLDS.forEach(w => {
+        const active = playerData.selectedWorld === w.id;
+        const btn = document.createElement('button');
+        btn.className = `py-2 px-1 rounded-xl border text-center transition active:scale-95 ${
+          active
+            ? 'bg-cyan-500/20 border-[#5ce1e6] text-[#5ce1e6] font-black shadow-md'
+            : 'bg-[#131926] border-slate-800 text-slate-400 font-bold'
+        }`;
+        btn.innerHTML = `
+          <div class="text-[10px] leading-tight">${w.short}</div>
+          <div class="text-[8px] opacity-80 mt-0.5">${Math.min(5, playerData.worldProgress[w.id] + 1)}/5</div>
+        `;
+        btn.onclick = () => {
+          SFX.click();
+          playerData.selectedWorld = w.id;
+          saveProgress();
+          refreshLobbyUI();
+        };
+        worldsBar.appendChild(btn);
+      });
+
+      const world = WORLDS[playerData.selectedWorld];
+      const lvlIdx = Math.min(4, playerData.worldProgress[world.id]);
+      const level = world.levels[lvlIdx];
+
+      document.getElementById('lobby-world-subtitle').textContent = `Мир ${world.id + 1} • ${world.name}`;
+      document.getElementById('lobby-level-title').textContent = `Этап ${level.code}: ${level.title}`;
+      document.getElementById('btn-play-stage-code').textContent = level.code;
+      document.getElementById('lobby-boss-badge').classList.toggle('hidden', !level.bossId);
+
+      const lvlsBar = document.getElementById('world-levels-bar');
+      lvlsBar.innerHTML = '';
+      world.levels.forEach((lv, i) => {
+        const isDone = i < playerData.worldProgress[world.id];
+        const isCur = i === lvlIdx;
+        const div = document.createElement('div');
+        div.className = `py-1 rounded-lg text-center border text-[9px] font-black ${
+          isCur ? 'bg-cyan-500/20 border-[#5ce1e6] text-[#5ce1e6]'
+          : isDone ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+          : 'bg-[#0b0e17] border-slate-800 text-slate-500'
+        }`;
+        div.textContent = lv.bossId ? `БОСС` : lv.code;
+        lvlsBar.appendChild(div);
+      });
+
+      document.getElementById('lobby-mj-info').innerHTML = `• Пирамида Маджонга: <b>${level.layers} яруса (${level.pairs * 2} костяшек)</b>`;
+      const enemyLabels = {
+        goblin: 'Гоблины', skeleton: 'Скелеты', orc: 'Орки-громилы',
+        crawler: 'Ползуны', mantis_warrior: 'Воины Богомолов', soul_twister: 'Маги Душ',
+        conehead: 'Зомби с конусом', buckethead: 'Зомби с ведром', football_zombie: 'Футболисты',
+        cube_fiend: 'Монстры Куба', marauder: 'Мародёры', io_guard: 'Бойцы ОП'
+      };
+      const eText = level.enemies.map(id => enemyLabels[id] || id).join(', ');
+      document.getElementById('lobby-enemies-info').innerHTML = `• Враги на линиях: <b>${eText}</b>${level.bossId ? ' + <span class="text-[#ff7b29]">БОСС</span>' : ''}`;
+
+      const chestMeta = CHEST_TYPES[level.chest];
+      const goldReward = 45 + (world.id * 5 + lvlIdx) * 12;
+      const gemReward = 6 + world.id * 2 + lvlIdx;
+      drawChestSprite(document.getElementById('lobby-reward-chest-canvas'), level.chest);
+      document.getElementById('lobby-reward-chest-name').textContent = `${chestMeta.name} + ${goldReward} Гео`;
+      document.getElementById('lobby-reward-gems').textContent = `+${gemReward} Оск.`;
+
+      const avg = (playerData.deck.reduce((a, id) => a + CARDS_MAP[id].cost, 0) / 8).toFixed(1);
+      document.getElementById('lobby-avg-elixir').textContent = `Ср. Душа: ${avg}`;
+      document.getElementById('deck-avg-cost').textContent = avg;
+
+      const previewEl = document.getElementById('lobby-deck-preview');
+      previewEl.innerHTML = '';
+      playerData.deck.forEach(id => {
+        const c = getCardStats(id);
+        const rMeta = RARITY_META[c.rarity];
+        const cardDiv = document.createElement('div');
+        cardDiv.className = `relative rounded-xl border p-1 flex flex-col items-center ${rMeta.border}`;
+        cardDiv.innerHTML = `
+          <span class="absolute top-0.5 right-1 text-[8px] font-black text-[#5ce1e6]">${c.cost === 0 ? '+3' : c.cost}</span>
+          <canvas width="36" height="36" class="my-0.5"></canvas>
+          <span class="text-[8px] font-extrabold text-[#e8e6df] truncate w-full text-center">${c.name}</span>
+          <span class="text-[7px] font-bold text-amber-300">Ур.${c.level}</span>
+        `;
+        previewEl.appendChild(cardDiv);
+        drawCardArtOnCanvas(cardDiv.querySelector('canvas'), id);
+      });
+
+      renderDeckAndCollection();
+      renderChestsTab();
+    }
+
+    function renderDeckAndCollection() {
+      const activeGrid = document.getElementById('active-deck-grid');
+      activeGrid.innerHTML = '';
+
+      playerData.deck.forEach(id => {
+        const c = getCardStats(id);
+        const rMeta = RARITY_META[c.rarity];
+        const btn = document.createElement('button');
+        btn.className = `relative rounded-xl border-2 p-1.5 flex flex-col items-center active:scale-95 transition ${rMeta.border}`;
+        btn.innerHTML = `
+          <span class="absolute top-0.5 right-1 text-[9px] font-black text-[#5ce1e6]">${c.cost === 0 ? '+3' : c.cost}</span>
+          <canvas width="40" height="40" class="my-0.5"></canvas>
+          <span class="text-[9px] font-extrabold text-[#e8e6df] truncate w-full text-center">${c.name}</span>
+          <span class="text-[8px] font-bold text-amber-300">Ур.${c.level}</span>
+        `;
+        btn.onclick = () => openCardInspector(id);
+        activeGrid.appendChild(btn);
+        drawCardArtOnCanvas(btn.querySelector('canvas'), id);
+      });
+
+      document.getElementById('unlocked-count').textContent = Object.keys(playerData.collection).length;
+
+      const colGrid = document.getElementById('collection-grid');
+      colGrid.innerHTML = '';
+
+      const filtered = CARDS_DB.filter(c => currentUniverseFilter === 'all' || c.universe === currentUniverseFilter);
+      filtered.sort((a, b) => (!!playerData.collection[b.id] - !!playerData.collection[a.id]));
+
+      filtered.forEach(base => {
+        const owned = playerData.collection[base.id];
+        const rMeta = RARITY_META[base.rarity];
+        const inDeck = playerData.deck.includes(base.id);
+        const btn = document.createElement('button');
+
+        if (!owned) {
+          btn.className = 'rounded-xl border border-slate-800 bg-[#070910] p-1.5 flex flex-col items-center opacity-50';
+          btn.innerHTML = `
+            <canvas width="38" height="38" class="my-0.5 grayscale opacity-40"></canvas>
+            <span class="text-[8px] font-bold text-slate-400 truncate w-full text-center">${base.name}</span>
+            <span class="text-[7px] text-slate-500">${base.universe}</span>
+          `;
+          btn.onclick = () => showToast(`Выбей «${base.name}» из сундуков!`);
+          colGrid.appendChild(btn);
+          drawCardArtOnCanvas(btn.querySelector('canvas'), base.id);
+        } else {
+          const reqCopies = owned.level * 2;
+          const canUpgrade = owned.copies >= reqCopies;
+          btn.className = `relative rounded-xl border-2 p-1.5 flex flex-col items-center active:scale-95 transition ${rMeta.border} ${inDeck ? 'ring-2' : ''}`;
+          btn.innerHTML = `
+            ${inDeck ? '<span class="absolute top-0.5 left-1 text-[7px] font-black bg-[#5ce1e6] text-[#070910] px-1 rounded">В БОЮ</span>' : ''}
+            <span class="absolute top-0.5 right-1 text-[9px] font-black text-[#5ce1e6]">${base.cost === 0 ? '+3' : base.cost}</span>
+            <canvas width="40" height="40" class="my-0.5"></canvas>
+            <span class="text-[9px] font-extrabold text-[#e8e6df] truncate w-full text-center">${base.name}</span>
+            <div class="w-full mt-1 bg-[#070910] rounded-full h-1.5 overflow-hidden">
+              <div class="h-full ${canUpgrade ? 'bg-[#5ce1e6]' : 'bg-amber-400'}" style="width: ${Math.min(100, (owned.copies / reqCopies) * 100)}%"></div>
+            </div>
+            <span class="text-[8px] font-bold ${canUpgrade ? 'text-[#5ce1e6]' : 'text-slate-300'} mt-0.5">Ур.${owned.level} (${owned.copies}/${reqCopies})</span>
+          `;
+          btn.onclick = () => openCardInspector(base.id);
+          colGrid.appendChild(btn);
+          drawCardArtOnCanvas(btn.querySelector('canvas'), base.id);
+        }
+      });
+    }
+
+    document.querySelectorAll('.ufilter-btn').forEach(btn => {
+      btn.onclick = () => {
+        SFX.click();
+        currentUniverseFilter = btn.dataset.ufilter;
+        document.querySelectorAll('.ufilter-btn').forEach(b => {
+          b.className = 'ufilter-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#131926] text-slate-300';
+        });
+        btn.className = 'ufilter-btn px-2 py-0.5 rounded-lg text-[10px] font-black bg-[#5ce1e6] text-[#070910]';
+        renderDeckAndCollection();
+      };
+    });
+
+    function openCardInspector(cardId) {
+      SFX.click();
+      const c = getCardStats(cardId);
+      const rMeta = RARITY_META[c.rarity];
+      const owned = playerData.collection[cardId];
+      const reqCopies = owned.level * 2;
+      const upgradeGold = owned.level * 60;
+
+      const artBox = document.getElementById('modal-card-art-box');
+      artBox.className = `w-16 h-16 rounded-2xl border-2 flex items-center justify-center shadow-lg overflow-hidden ${rMeta.border}`;
+      drawCardArtOnCanvas(document.getElementById('modal-card-canvas'), cardId);
+
+      const rarEl = document.getElementById('modal-card-rarity');
+      rarEl.textContent = rMeta.label;
+      rarEl.className = `text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${rMeta.badge}`;
+
+      document.getElementById('modal-card-universe').textContent = c.universe;
+      document.getElementById('modal-card-name').textContent = c.name;
+      document.getElementById('modal-card-cost').textContent = c.cost;
+      document.getElementById('modal-card-lvl').textContent = c.level;
+      document.getElementById('modal-card-desc').textContent = c.desc;
+
+      const statsEl = document.getElementById('modal-card-stats');
+      if (c.kind === 'unit') {
+        statsEl.innerHTML = `
+          <div class="bg-[#0b0e17] p-2 rounded-xl border border-slate-800"><span class="text-slate-400">Здоровье:</span> <b class="text-white">${c.hp}</b></div>
+          <div class="bg-[#0b0e17] p-2 rounded-xl border border-slate-800"><span class="text-slate-400">Урон:</span> <b class="text-white">${c.dmg}</b></div>
+        `;
+      } else {
+        statsEl.innerHTML = `
+          <div class="col-span-2 bg-[#0b0e17] p-2 rounded-xl border border-slate-800"><span class="text-slate-400">Сила эффекта:</span> <b class="text-[#5ce1e6]">${c.val}</b></div>
+        `;
+      }
+
+      document.getElementById('modal-card-copies').textContent = `${owned.copies} / ${reqCopies}`;
+      document.getElementById('modal-card-progress').style.width = `${Math.min(100, (owned.copies / reqCopies) * 100)}%`;
+
+      const upgBtn = document.getElementById('btn-upgrade-card');
+      const hasCopies = owned.copies >= reqCopies;
+      const hasGold = playerData.gold >= upgradeGold;
+      upgBtn.textContent = `Улучшить до Ур.${owned.level + 1} (${upgradeGold} Гео)`;
+      upgBtn.className = `w-full py-2.5 rounded-xl font-black text-xs uppercase mb-2.5 transition ${hasCopies && hasGold ? 'bg-amber-400 text-[#070910] active:scale-95' : 'bg-slate-800 text-slate-500'}`;
+      upgBtn.onclick = () => {
+        if (!hasCopies) return showToast('Нужно больше дубликатов из сундуков!');
+        if (!hasGold) return showToast('Недостаточно Гео!');
+        owned.copies -= reqCopies;
+        owned.level += 1;
+        playerData.gold -= upgradeGold;
+        saveProgress();
+        SFX.chestRare();
+        showToast(`${c.name} улучшен до Ур.${owned.level}!`);
+        openCardInspector(cardId);
+        refreshLobbyUI();
+      };
+
+      const swapSec = document.getElementById('modal-swap-section');
+      const swapSlots = document.getElementById('modal-swap-slots');
+      if (playerData.deck.includes(cardId)) {
+        swapSec.classList.add('hidden');
+      } else {
+        swapSec.classList.remove('hidden');
+        swapSlots.innerHTML = '';
+        playerData.deck.forEach((slotId, slotIdx) => {
+          const sc = CARDS_MAP[slotId];
+          const sBtn = document.createElement('button');
+          sBtn.className = 'bg-[#0b0e17] border border-slate-700 rounded-xl p-1 flex flex-col items-center active:scale-95';
+          sBtn.innerHTML = `<canvas width="30" height="30"></canvas><span class="text-[8px] font-bold text-slate-300 truncate w-full">${sc.name}</span>`;
+          sBtn.onclick = () => {
+            playerData.deck[slotIdx] = cardId;
+            saveProgress();
+            SFX.click();
+            showToast(`«${c.name}» теперь в боевой колоде!`);
+            document.getElementById('card-modal').classList.add('hidden');
+            refreshLobbyUI();
+          };
+          swapSlots.appendChild(sBtn);
+          drawCardArtOnCanvas(sBtn.querySelector('canvas'), slotId);
+        });
+      }
+
+      document.getElementById('card-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-close-card-modal').onclick = () => {
+      document.getElementById('card-modal').classList.add('hidden');
+    };
+
+    // =========================================================
+    // 8. ВКЛАДКА СУНДУКОВ И ОТКРЫТИЕ НАГРАД
+    // =========================================================
+    function renderChestsTab() {
+      const badge = document.getElementById('chest-nav-badge');
+      const totalReady = playerData.earnedChests.length + (playerData.freeChestReady ? 1 : 0);
+      if (totalReady > 0) {
+        badge.textContent = totalReady;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      drawChestSprite(document.getElementById('free-chest-canvas'), 'wooden');
+      const freeBtn = document.getElementById('btn-open-free-chest');
+      const freeSub = document.getElementById('free-chest-sub');
+      if (playerData.freeChestReady) {
+        freeBtn.disabled = false;
+        freeBtn.textContent = 'Открыть';
+        freeBtn.className = 'px-3.5 py-2 rounded-xl bg-[#5ce1e6] text-[#070910] font-black text-xs uppercase shadow-lg active:scale-95 transition';
+        freeSub.textContent = 'Готов к открытию! (5 карт + Гео)';
+      } else {
+        freeBtn.disabled = true;
+        freeBtn.textContent = 'Открыт';
+        freeBtn.className = 'px-3.5 py-2 rounded-xl bg-slate-800 text-slate-500 font-black text-xs uppercase';
+        freeSub.textContent = 'Обновится после победы на арене!';
+      }
+
+      document.getElementById('earned-chests-count').textContent = playerData.earnedChests.length;
+      const listEl = document.getElementById('earned-chests-list');
+      listEl.innerHTML = '';
+
+      if (playerData.earnedChests.length === 0) {
+        listEl.innerHTML = `<div class="col-span-2 text-center text-xs text-slate-500 bg-[#070910] border border-slate-800 rounded-2xl p-4">Пока пусто. Побеждай на аренах, чтобы получать сундуки!</div>`;
+      } else {
+        playerData.earnedChests.forEach((cType, idx) => {
+          const meta = CHEST_TYPES[cType];
+          const card = document.createElement('button');
+          card.className = 'bg-[#131926] border-2 border-amber-400/50 rounded-2xl p-3 flex flex-col items-center text-center active:scale-95 transition shadow-lg';
+          card.innerHTML = `
+            <canvas width="52" height="52" class="mb-1"></canvas>
+            <span class="text-xs font-black text-[#e8e6df]">${meta.name}</span>
+            <span class="text-[10px] text-amber-300 font-bold mt-0.5">${meta.cards} карт внутри</span>
+            <span class="mt-2 w-full py-1.5 rounded-xl bg-amber-400 text-[#070910] font-black text-[11px] uppercase">ОТКРЫТЬ</span>
+          `;
+          card.onclick = () => {
+            playerData.earnedChests.splice(idx, 1);
+            saveProgress();
+            startChestOpeningSequence(cType);
+          };
+          listEl.appendChild(card);
+          drawChestSprite(card.querySelector('canvas'), cType);
+        });
+      }
+
+      const shopList = ['silver', 'golden', 'soul', 'seed', 'llama', 'royalleg'];
+      const shopGrid = document.getElementById('shop-chests-grid');
+      shopGrid.innerHTML = '';
+      shopList.forEach(cType => {
+        const meta = CHEST_TYPES[cType];
+        const btn = document.createElement('button');
+        btn.className = 'bg-[#131926] border border-slate-700 rounded-2xl p-2.5 flex flex-col items-center text-center active:scale-95 transition';
+        btn.innerHTML = `
+          <canvas width="50" height="50" class="mb-1"></canvas>
+          <span class="text-[11px] font-black text-[#e8e6df]">${meta.name}</span>
+          <span class="text-[9px] text-slate-400 mb-2">${meta.cards} карт • ${meta.universeBias || 'Все миры'}</span>
+          <span class="w-full py-1 rounded-lg bg-cyan-500/15 border border-[#5ce1e6]/40 text-[#5ce1e6] font-black text-[11px]">${meta.price} Оск.</span>
+        `;
+        btn.onclick = () => {
+          if (playerData.gems < meta.price) {
+            SFX.blocked();
+            return showToast(`Недостаточно Осколков Души! Нужно ${meta.price}`);
+          }
+          playerData.gems -= meta.price;
+          saveProgress();
+          refreshLobbyUI();
+          startChestOpeningSequence(cType);
+        };
+        shopGrid.appendChild(btn);
+        drawChestSprite(btn.querySelector('canvas'), cType);
+      });
+    }
+
+    document.getElementById('btn-open-free-chest').onclick = () => {
+      if (!playerData.freeChestReady) return;
+      playerData.freeChestReady = false;
+      saveProgress();
+      startChestOpeningSequence('wooden');
+    };
+
+    let activeChestQueue = [];
+
+    function generateChestRewards(chestType) {
+      const meta = CHEST_TYPES[chestType];
+      const rewards = [];
+
+      const goldAmt = Math.floor(meta.gold[0] + Math.random() * (meta.gold[1] - meta.gold[0]));
+      playerData.gold += goldAmt;
+      rewards.push({ kind: 'gold', amount: goldAmt });
+
+      const stacks = chestType === 'wooden' ? 2 : (chestType === 'silver' ? 3 : 4);
+      let leftCards = meta.cards;
+
+      for (let s = 0; s < stacks; s++) {
+        const count = s === stacks - 1 ? leftCards : Math.max(1, Math.floor(leftCards / (stacks - s)));
+        leftCards -= count;
+
+        const r = Math.random();
+        let rarity = 'common';
+        if (r < meta.legChance) rarity = 'legendary';
+        else if (r < meta.legChance + meta.epicChance) rarity = 'epic';
+        else if (r < meta.legChance + meta.epicChance + meta.rareChance) rarity = 'rare';
+
+        let pool = CARDS_DB.filter(c => c.rarity === rarity);
+        if (meta.universeBias && Math.random() < 0.78) {
+          const themedPool = pool.filter(c => c.universe === meta.universeBias);
+          if (themedPool.length > 0) pool = themedPool;
+        }
+        if (pool.length === 0) pool = CARDS_DB;
+
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        const isNew = !playerData.collection[picked.id];
+
+        if (isNew) {
+          playerData.collection[picked.id] = { level: 1, copies: count };
+        } else {
+          playerData.collection[picked.id].copies += count;
+        }
+
+        rewards.push({ kind: 'card', card: picked, count, isNew });
+      }
+
+      saveProgress();
+      return rewards;
+    }
+
+    function startChestOpeningSequence(chestType) {
+      const meta = CHEST_TYPES[chestType];
+      activeChestQueue = generateChestRewards(chestType);
+
+      const modal = document.getElementById('chest-open-modal');
+      document.getElementById('chest-open-title').textContent = meta.name;
+
+      const bigCanvas = document.getElementById('chest-big-canvas');
+      const revealBox = document.getElementById('chest-reward-reveal');
+      drawChestSprite(bigCanvas, chestType);
+      bigCanvas.classList.remove('hidden');
+      revealBox.classList.add('hidden');
+
+      document.getElementById('chest-remaining-badge').textContent = activeChestQueue.length;
+      modal.classList.remove('hidden');
+      SFX.chestTap();
+    }
+
+    document.getElementById('chest-stage-area').onclick = () => {
+      const bigCanvas = document.getElementById('chest-big-canvas');
+      const revealBox = document.getElementById('chest-reward-reveal');
+
+      if (activeChestQueue.length === 0) {
+        document.getElementById('chest-open-modal').classList.add('hidden');
+        refreshLobbyUI();
+        return;
+      }
+
+      const item = activeChestQueue.shift();
+      document.getElementById('chest-remaining-badge').textContent = activeChestQueue.length;
+
+      bigCanvas.classList.add('hidden');
+      revealBox.classList.remove('hidden');
+      revealBox.innerHTML = '';
+
+      const cardEl = document.createElement('div');
+      cardEl.className = 'card-reveal flex flex-col items-center';
+
+      if (item.kind === 'gold') {
+        SFX.chestTap();
+        cardEl.innerHTML = `
+          <div class="w-40 h-48 rounded-3xl border-2 border-amber-400 bg-[#070910] flex flex-col items-center justify-center p-4 shadow-2xl">
+            <svg class="w-16 h-16 text-amber-400 mb-2" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="#78350f"/></svg>
+            <span class="text-2xl font-black text-amber-300">+${item.amount}</span>
+            <span class="text-xs font-bold text-amber-200/80 uppercase mt-1">Гео (Золото)</span>
+          </div>
+        `;
+      } else {
+        const rMeta = RARITY_META[item.card.rarity];
+        if (item.card.rarity === 'epic' || item.card.rarity === 'legendary' || item.isNew) {
+          SFX.chestRare();
+        } else {
+          SFX.chestTap();
+        }
+
+        cardEl.innerHTML = `
+          ${item.isNew ? '<div class="mb-2 px-3 py-1 rounded-full bg-[#5ce1e6] text-[#070910] font-black text-xs uppercase">НОВЫЙ ГЕРОЙ!</div>' : ''}
+          <div class="w-44 h-56 rounded-3xl border-4 ${rMeta.border} flex flex-col items-center justify-center p-4 shadow-2xl relative">
+            <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${rMeta.badge} mb-1">${rMeta.label} • ${item.card.universe}</span>
+            <canvas width="76" height="76" class="my-1"></canvas>
+            <span class="text-base font-black text-[#e8e6df] mt-1">${item.card.name}</span>
+            <span class="text-lg font-black text-[#5ce1e6] mt-1">x${item.count}</span>
+          </div>
+        `;
+        drawCardArtOnCanvas(cardEl.querySelector('canvas'), item.card.id);
+      }
+
+      revealBox.appendChild(cardEl);
+    };
+
+    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        SFX.click();
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.nav-tab-btn').forEach(b => {
+          b.className = 'nav-tab-btn relative py-2.5 flex flex-col items-center justify-center text-slate-400 border-t-2 border-transparent';
+        });
+        btn.className = 'nav-tab-btn relative py-2.5 flex flex-col items-center justify-center text-[#5ce1e6] border-t-2 border-[#5ce1e6] bg-[#131926]/50';
+
+        document.getElementById('tab-battle').classList.toggle('hidden', target !== 'battle');
+        document.getElementById('tab-deck').classList.toggle('hidden', target !== 'deck');
+        document.getElementById('tab-chests').classList.toggle('hidden', target !== 'chests');
+      };
+    });
+
+    document.getElementById('btn-mute-lobby').onclick = () => { SFX.toggle(); showToast(SFX.isMuted() ? 'Звук выключен' : 'Звук включён'); };
+    document.getElementById('btn-mute-battle').onclick = () => { SFX.toggle(); showToast(SFX.isMuted() ? 'Звук выключен' : 'Звук включён'); };
+    document.getElementById('btn-reset-save').onclick = () => {
+      playerData = createDefaultSave();
+      saveProgress();
+      refreshLobbyUI();
+      showToast('Прогресс сброшен!');
+    };
+
+    // =========================================================
+    // 9. КЛАССИЧЕСКИЙ МНОГОСЛОЙНЫЙ МАДЖОНГ SOLITAIRE (НИЗ 55%)
+    // =========================================================
+    const mjStage = document.getElementById('mahjong-board-stage');
+    const mjStatusBar = document.getElementById('mj-status-bar');
+
+    const battle = {
+      active: false,
+      world: null,
+      level: null,
+      levelIdx: 0,
+      matchTimer: 150,
+      doubleElixirAnnounced: false,
+      elixir: 6.5,
+      maxElixir: 10,
+      baseElixirRate: 0.82,
+      autoLane: true,
+      manualLane: 1,
+      targetLane: 1,
+      tiles: [],
+      selectedUid: null,
+      hintUids: [],
+      idleTimer: 0,
+      combo: 0,
+      lastMatchAt: 0,
+      towers: [],
+      units: [],
+      projectiles: [],
+      particles: [],
+      texts: [],
+      laneEffects: [],
+      playerCrowns: 0,
+      enemyCrowns: 0,
+      enemySpawnTimer: 2.2,
+      bossSpawned: false,
+      bossUnit: null,
+      time: 0,
+      lastFrame: 0
+    };
+
+    function buildClassicPyramid(layersCount, pairCount) {
+      const slots = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          slots.push({ gx: c * 2, gy: r * 2, z: 0 });
+        }
+      }
+      if (layersCount >= 2) {
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 3; c++) {
+            slots.push({ gx: 1 + c * 2, gy: 1 + r * 2, z: 1 });
+          }
+        }
+      }
+      if (layersCount >= 3) {
+        slots.push({ gx: 2, gy: 2, z: 2 });
+        slots.push({ gx: 4, gy: 2, z: 2 });
+      }
+      return slots.slice(0, pairCount * 2);
+    }
+
+    function isTileFree(tile, allTiles) {
+      if (tile.removed) return false;
+      let blockedLeft = false;
+      let blockedRight = false;
+
+      for (let i = 0; i < allTiles.length; i++) {
+        const other = allTiles[i];
+        if (other.removed || other.uid === tile.uid) continue;
+
+        if (other.z > tile.z) {
+          if (Math.abs(other.gx - tile.gx) < 2 && Math.abs(other.gy - tile.gy) < 2) return false;
+        }
+        if (other.z === tile.z && Math.abs(other.gy - tile.gy) < 1.8) {
+          if (other.gx === tile.gx - 2) blockedLeft = true;
+          if (other.gx === tile.gx + 2) blockedRight = true;
+        }
+      }
+      return !(blockedLeft && blockedRight);
+    }
+
+    function dealSolvableMahjong() {
+      const rawSlots = buildClassicPyramid(battle.level.layers, battle.level.pairs);
+      const simTiles = rawSlots.map((s, idx) => ({
+        uid: idx, gx: s.gx, gy: s.gy, z: s.z, removed: false, cardId: null
+      }));
+
+      const deckCopy = [...playerData.deck];
+      const pairCards = [];
+      for (let p = 0; p < battle.level.pairs; p++) {
+        pairCards.push(deckCopy[p % deckCopy.length]);
+      }
+
+      let pairIdx = 0;
+      while (simTiles.some(t => !t.removed)) {
+        const freeNow = simTiles.filter(t => isTileFree(t, simTiles));
+        const pool = freeNow.length >= 2 ? freeNow : simTiles.filter(t => !t.removed);
+        if (pool.length < 2) break;
+        pool.sort(() => Math.random() - 0.5);
+        const cId = pairCards[pairIdx++ % pairCards.length];
+        pool[0].cardId = cId; pool[0].removed = true;
+        pool[1].cardId = cId; pool[1].removed = true;
+      }
+
+      battle.tiles = simTiles.map(t => ({ ...t, removed: false }));
+      battle.selectedUid = null;
+      battle.hintUids = [];
+      battle.idleTimer = 0;
+      renderMahjongPyramid();
+    }
+
+    function shuffleMahjongTiles(autoTriggered = false) {
+      const active = battle.tiles.filter(t => !t.removed);
+      if (active.length < 2) return;
+
+      const counts = {};
+      active.forEach(t => { counts[t.cardId] = (counts[t.cardId] || 0) + 1; });
+      const pairs = [];
+      Object.entries(counts).forEach(([id, cnt]) => {
+        for (let i = 0; i < Math.floor(cnt / 2); i++) pairs.push(id);
+      });
+
+      const sim = active.map(t => ({ ...t, removed: false }));
+      let pIdx = 0;
+      while (sim.some(t => !t.removed)) {
+        const freeNow = sim.filter(t => isTileFree(t, sim));
+        const pool = freeNow.length >= 2 ? freeNow : sim.filter(t => !t.removed);
+        if (pool.length < 2) break;
+        pool.sort(() => Math.random() - 0.5);
+        const cId = pairs[pIdx++ % pairs.length];
+        pool[0].cardId = cId; pool[0].removed = true;
+        pool[1].cardId = cId; pool[1].removed = true;
+      }
+
+      sim.forEach(s => {
+        const orig = battle.tiles.find(t => t.uid === s.uid);
+        if (orig) orig.cardId = s.cardId;
+      });
+
+      battle.selectedUid = null;
+      battle.hintUids = [];
+      battle.idleTimer = 0;
+      SFX.click();
+      mjStatusBar.textContent = autoTriggered ? 'Нет ходов — пирамида автоматически перемешана!' : 'Кости пирамиды перемешаны!';
+      renderMahjongPyramid();
+    }
+
+    function findFreeMatchingPair() {
+      const freeTiles = battle.tiles.filter(t => isTileFree(t, battle.tiles));
+      const seen = {};
+      for (const t of freeTiles) {
+        if (seen[t.cardId]) return [seen[t.cardId].uid, t.uid];
+        seen[t.cardId] = t;
+      }
+      return [];
+    }
+
+    function renderMahjongPyramid() {
+      const stageW = Math.max(240, mjStage.clientWidth || 360);
+      const stageH = Math.max(200, mjStage.clientHeight || 300);
+
+      const tileW = Math.min(72, Math.floor((stageW - 34) / 4.35));
+      const tileH = Math.min(76, Math.floor((stageH - 20) / 4.35));
+
+      const boardPixelW = tileW * 4;
+      const boardPixelH = tileH * 4;
+      const offsetX = Math.max(10, Math.floor((stageW - boardPixelW) / 2));
+      const offsetY = Math.max(8, Math.floor((stageH - boardPixelH) / 2));
+
+      const activeTiles = battle.tiles.filter(t => !t.removed);
+      document.getElementById('battle-pairs-left').textContent = `Пар: ${Math.floor(activeTiles.length / 2)}`;
+
+      if (activeTiles.length >= 2 && findFreeMatchingPair().length === 0) {
+        shuffleMahjongTiles(true);
+        return;
+      }
+
+      const selectedTile = battle.selectedUid !== null
+        ? battle.tiles.find(t => t.uid === battle.selectedUid)
+        : null;
+
+      mjStage.innerHTML = '';
+
+      const sorted = [...activeTiles].sort((a, b) => (a.z - b.z) || (a.gy - b.gy) || (a.gx - b.gx));
+
+      sorted.forEach(tile => {
+        const free = isTileFree(tile, battle.tiles);
+        const card = getCardStats(tile.cardId);
+        const isSelected = battle.selectedUid === tile.uid;
+        const isPairMatch = free && !isSelected && selectedTile && selectedTile.cardId === tile.cardId;
+        const isHint = battle.hintUids.includes(tile.uid);
+
+        const el = document.createElement('div');
+        el.className = [
+          'mj-tile',
+          free ? 'free' : 'blocked',
+          isSelected ? 'selected' : '',
+          isPairMatch ? 'pair-glow' : '',
+          isHint ? 'hint-glow' : ''
+        ].join(' ');
+
+        const left = offsetX + (tile.gx / 2) * tileW + tile.z * 4;
+        const top = offsetY + (tile.gy / 2) * tileH - tile.z * 5;
+
+        el.style.width = `${tileW - 4}px`;
+        el.style.height = `${tileH - 4}px`;
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+        el.style.zIndex = 10 + tile.z * 20 + Math.floor(tile.gy);
+
+        const badgeColor = card.cost === 0 ? 'bg-emerald-700 text-white' : 'bg-[#0e7490] text-cyan-100';
+        el.innerHTML = `
+          <span class="absolute top-0.5 right-0.5 px-1 rounded text-[8px] font-black leading-tight ${badgeColor}">
+            ${card.cost === 0 ? '+3' : card.cost}
+          </span>
+          <canvas width="36" height="36" class="mt-1 pointer-events-none"></canvas>
+          <span class="text-[8px] font-extrabold ${free ? 'text-slate-900' : 'text-slate-300'} truncate w-full text-center px-0.5 mt-0.5">${card.name}</span>
+        `;
+
+        el.onclick = () => onMahjongTileTap(tile.uid);
+        mjStage.appendChild(el);
+        drawCardArtOnCanvas(el.querySelector('canvas'), tile.cardId);
+      });
+    }
+
+    function onMahjongTileTap(uid) {
+      if (!battle.active) return;
+      const tile = battle.tiles.find(t => t.uid === uid);
+      if (!tile || tile.removed) return;
+
+      if (!isTileFree(tile, battle.tiles)) {
+        SFX.blocked();
+        mjStatusBar.textContent = 'Заблокировано! Бери крайние светлые костяшки.';
+        return;
+      }
+
+      battle.idleTimer = 0;
+      battle.hintUids = [];
+      const card = getCardStats(tile.cardId);
+
+      if (battle.selectedUid === uid) {
+        battle.selectedUid = null;
+        mjStatusBar.textContent = 'Выбирай свободные крайние костяшки';
+        SFX.click();
+        renderMahjongPyramid();
+        return;
+      }
+
+      if (battle.selectedUid === null) {
+        battle.selectedUid = uid;
+        mjStatusBar.textContent = `${card.name} (${card.cost === 0 ? '+3 Души' : card.cost + ' Души'}): ${card.desc}`;
+        SFX.click();
+        renderMahjongPyramid();
+        return;
+      }
+
+      const first = battle.tiles.find(t => t.uid === battle.selectedUid);
+      if (first && first.cardId === tile.cardId) {
+        if (battle.elixir < card.cost) {
+          SFX.blocked();
+          mjStatusBar.textContent = `Недостаточно Души! Нужно ${card.cost}, сейчас ${Math.floor(battle.elixir)}.`;
+          const elSec = document.getElementById('elixir-bar-section');
+          elSec.classList.remove('no-elixir-flash');
+          void elSec.offsetWidth;
+          elSec.classList.add('no-elixir-flash');
+          battle.selectedUid = null;
+          renderMahjongPyramid();
+          return;
+        }
+
+        battle.elixir = Math.min(battle.maxElixir, battle.elixir - card.cost);
+        first.removed = true;
+        tile.removed = true;
+        battle.selectedUid = null;
+
+        const now = performance.now();
+        battle.combo = (now - battle.lastMatchAt < 4000) ? battle.combo + 1 : 1;
+        battle.lastMatchAt = now;
+        const isElite = battle.combo >= 2;
+
+        const banner = document.getElementById('battle-combo-banner');
+        if (isElite) {
+          banner.textContent = `РЕЗОНАНС ДУШИ x${battle.combo}! УСИЛЕННЫЙ БОЕЦ!`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        const lane = computeSmartLane();
+        battle.targetLane = lane;
+        updateLaneModeBadge();
+
+        SFX.match(battle.combo);
+        executeCardPlay(card, lane, isElite);
+        mjStatusBar.textContent = `${card.name} вышел на линию!`;
+
+        renderMahjongPyramid();
+
+        if (battle.tiles.every(t => t.removed)) {
+          setTimeout(() => {
+            if (battle.active) {
+              mjStatusBar.textContent = 'Пирамида очищена! Новая раскладка костей!';
+              dealSolvableMahjong();
+            }
+          }, 260);
+        }
+      } else {
+        battle.selectedUid = uid;
+        mjStatusBar.textContent = `${card.name}: ${card.desc}`;
+        SFX.click();
+        renderMahjongPyramid();
+      }
+    }
+
+    document.getElementById('btn-mj-hint').onclick = () => {
+      if (!battle.active) return;
+      const pair = findFreeMatchingPair();
+      if (pair.length === 2) {
+        battle.hintUids = pair;
+        SFX.click();
+        renderMahjongPyramid();
+      }
+    };
+
+    document.getElementById('btn-mj-shuffle').onclick = () => {
+      if (battle.active) shuffleMahjongTiles(false);
+    };
+
+    // =========================================================
+    // 10. ПОЛНОЦЕННАЯ БОЕВАЯ АРЕНА CLASH ROYALE (ВЕРХНИЕ 45%)
+    // =========================================================
+    const arenaWrap = document.getElementById('arena-wrap');
+    const canvas = document.getElementById('battle-canvas');
+    const ctx = canvas.getContext('2d');
+    let cW = 360;
+    let cH = 300;
+
+    function resizeArenaCanvas() {
+      const rect = arenaWrap.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cW = Math.max(200, rect.width || 360);
+      cH = Math.max(160, rect.height || 300);
+      canvas.width = Math.floor(cW * dpr);
+      canvas.height = Math.floor(cH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      repositionTowers();
+    }
+
+    window.addEventListener('resize', () => {
+      if (battle.active) {
+        resizeArenaCanvas();
+        renderMahjongPyramid();
+      }
+    });
+
+    function laneCenterX(lane) {
+      const w = cW / 3;
+      return w * lane + w / 2;
+    }
+
+    function initArenaTowers(towerHp, kingHp) {
+      battle.towers = [
+        { id: 'e_left',  team: 'enemy',  type: 'princess', lane: 0, hp: towerHp, maxHp: towerHp, dmg: 22, range: 95,  cd: 1.0, atkCd: 0, alive: true, x: 0, y: 0 },
+        { id: 'e_king',  team: 'enemy',  type: 'king',     lane: 1, hp: kingHp,  maxHp: kingHp,  dmg: 32, range: 105, cd: 1.0, atkCd: 0, alive: true, active: false, x: 0, y: 0 },
+        { id: 'e_right', team: 'enemy',  type: 'princess', lane: 2, hp: towerHp, maxHp: towerHp, dmg: 22, range: 95,  cd: 1.0, atkCd: 0, alive: true, x: 0, y: 0 },
+        { id: 'p_left',  team: 'player', type: 'princess', lane: 0, hp: towerHp, maxHp: towerHp, dmg: 24, range: 95,  cd: 1.0, atkCd: 0, alive: true, x: 0, y: 0 },
+        { id: 'p_king',  team: 'player', type: 'king',     lane: 1, hp: kingHp,  maxHp: kingHp,  dmg: 34, range: 105, cd: 1.0, atkCd: 0, alive: true, active: false, x: 0, y: 0 },
+        { id: 'p_right', team: 'player', type: 'princess', lane: 2, hp: towerHp, maxHp: towerHp, dmg: 24, range: 95,  cd: 1.0, atkCd: 0, alive: true, x: 0, y: 0 }
+      ];
+      repositionTowers();
+    }
+
+    function repositionTowers() {
+      battle.towers.forEach(t => {
+        t.x = laneCenterX(t.lane);
+        if (t.team === 'enemy') {
+          t.y = t.type === 'king' ? 28 : 54;
+        } else {
+          t.y = t.type === 'king' ? cH - 28 : cH - 54;
+        }
+      });
+    }
+
+    function computeSmartLane() {
+      if (!battle.autoLane) return battle.manualLane;
+      const threat = [0, 0, 0];
+      battle.units.forEach(u => {
+        if (u.team === 'enemy') {
+          threat[u.lane] += (u.isBoss ? 70 : 18) + (u.y / cH) * 55;
+        } else {
+          threat[u.lane] -= 5;
+        }
+      });
+      let best = 0;
+      let maxT = -Infinity;
+      for (let i = 0; i < 3; i++) {
+        if (threat[i] > maxT) { maxT = threat[i]; best = i; }
+      }
+      if (maxT <= 0) best = Math.floor(battle.time / 3.5) % 3;
+      return best;
+    }
+
+    function updateLaneModeBadge() {
+      const btn = document.getElementById('btn-lane-mode');
+      const names = ['ЛЕВАЯ', 'ЦЕНТР', 'ПРАВАЯ'];
+      if (battle.autoLane) {
+        btn.textContent = 'АВТО-ЛИНИЯ';
+        btn.className = 'absolute top-2 right-2 z-20 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-[#5ce1e6] text-[#070910] shadow-lg border border-cyan-200 active:scale-95 transition';
+      } else {
+        btn.textContent = `ЛИНИЯ: ${names[battle.manualLane]}`;
+        btn.className = 'absolute top-2 right-2 z-20 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-amber-400 text-[#070910] shadow-lg border border-amber-200 active:scale-95 transition';
+      }
+    }
+
+    document.querySelectorAll('.lane-tap').forEach(z => {
+      z.onclick = () => {
+        if (!battle.active) return;
+        battle.autoLane = false;
+        battle.manualLane = parseInt(z.dataset.lane, 10);
+        battle.targetLane = battle.manualLane;
+        updateLaneModeBadge();
+        SFX.click();
+      };
+    });
+
+    document.getElementById('btn-lane-mode').onclick = () => {
+      battle.autoLane = !battle.autoLane;
+      battle.targetLane = computeSmartLane();
+      updateLaneModeBadge();
+      SFX.click();
+    };
+
+    function addBattleText(x, y, text, color = '#eab308') {
+      battle.texts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+    }
+
+    function addParticles(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const sp = 35 + Math.random() * 75;
+        battle.particles.push({
+          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life: 0.42, maxLife: 0.42, color, size: 2.5 + Math.random() * 2.5
+        });
+      }
+    }
+
+    function triggerScreenShake() {
+      arenaWrap.classList.remove('shake');
+      void arenaWrap.offsetWidth;
+      arenaWrap.classList.add('shake');
+    }
+
+    function executeCardPlay(card, lane, isElite) {
+      const lx = laneCenterX(lane);
+      const mult = isElite ? 1.35 : 1.0;
+
+      if (card.kind === 'spell') {
+        if (card.effect === 'elixir') {
+          const bonus = isElite ? 4 : 3;
+          battle.elixir = Math.min(battle.maxElixir, battle.elixir + bonus);
+          addBattleText(lx, cH * 0.72, `+${bonus} ДУШИ!`, '#5ce1e6');
+          addParticles(lx, cH * 0.75, '#5ce1e6', 14);
+        } else if (card.effect === 'slurp') {
+          const healAmt = Math.round(card.val * mult);
+          addBattleText(lx, cH * 0.65, `+${healAmt} ХП`, '#22d3ee');
+          battle.units.forEach(u => {
+            if (u.team === 'player' && u.lane === lane) {
+              u.hp = Math.min(u.maxHp, u.hp + healAmt);
+              addParticles(u.x, u.y, '#22d3ee', 8);
+            }
+          });
+        } else if (card.effect === 'zap' || card.effect === 'boogie') {
+          const stunDur = card.effect === 'boogie' ? card.val : 1.5;
+          const dmg = card.effect === 'zap' ? Math.round(card.val * mult) : 25;
+          SFX.boom();
+          battle.laneEffects.push({ lane, type: card.effect, timer: 0.6, max: 0.6 });
+          addBattleText(lx, cH * 0.45, card.effect === 'boogie' ? 'ТАНЕЦ (СТАН)!' : `РАЗРЯД -${dmg}`, '#38bdf8');
+          battle.units.forEach(u => {
+            if (u.team === 'enemy' && u.lane === lane) {
+              u.hp -= dmg;
+              u.frozen = stunDur;
+              u.flash = 0.2;
+            }
+          });
+        } else {
+          const dmg = Math.round(card.val * mult);
+          SFX.boom();
+          triggerScreenShake();
+          battle.laneEffects.push({ lane, type: card.effect, timer: 0.6, max: 0.6 });
+          addBattleText(lx, cH * 0.45, `${card.name} -${dmg}`, '#ff7b29');
+          battle.units.forEach(u => {
+            if (u.team === 'enemy' && u.lane === lane) {
+              u.hp -= dmg;
+              u.flash = 0.22;
+              addParticles(u.x, u.y, '#ff7b29', 10);
+            }
+          });
+          const targetTower = findTargetTower('player', lane);
+          if (targetTower) damageTower(targetTower, Math.round(dmg * 0.35));
+        }
+        return;
+      }
+
+      const count = card.count || 1;
+      for (let i = 0; i < count; i++) {
+        const offsetX = count > 1 ? (i === 0 ? -9 : 9) : 0;
+        spawnBattleUnit('player', card, lane, isElite, false, offsetX);
+      }
+      addBattleText(lx, cH * 0.78, isElite ? `${card.name} ★` : card.name, isElite ? '#eab308' : '#5ce1e6');
+    }
+
+    function spawnBattleUnit(team, card, lane, isElite = false, isBoss = false, offsetX = 0) {
+      const eliteMult = isElite ? 1.35 : 1.0;
+      const startY = team === 'player' ? cH - 72 : 72;
+
+      battle.units.push({
+        team,
+        cardId: card.id,
+        name: card.name,
+        lane,
+        isElite,
+        isBoss,
+        x: laneCenterX(lane) + offsetX + (isBoss ? 0 : (Math.random() * 8 - 4)),
+        y: startY,
+        hp: Math.round(card.hp * eliteMult),
+        maxHp: Math.round(card.hp * eliteMult),
+        dmg: Math.round(card.dmg * eliteMult),
+        speed: card.speed,
+        range: card.range,
+        cd: card.cd,
+        splash: card.splash || 0,
+        slow: card.slow || 0,
+        auraElixir: card.auraElixir || 0,
+        buildingOnly: !!card.buildingOnly,
+        atkCd: 0,
+        atkAnim: 0,
+        flash: 0,
+        frozen: 0,
+        slowTimer: 0,
+        walkPhase: Math.random() * 6,
+        radius: isBoss ? 24 : (card.hp >= 450 ? 18 : (isElite ? 15 : 13))
+      });
+    }
+
+    function findTargetTower(attackerTeam, lane) {
+      const defenderTeam = attackerTeam === 'player' ? 'enemy' : 'player';
+      const lanePrincess = battle.towers.find(t => t.team === defenderTeam && t.lane === lane && t.alive);
+      if (lanePrincess) return lanePrincess;
+      const kingTower = battle.towers.find(t => t.team === defenderTeam && t.type === 'king' && t.alive);
+      return kingTower || null;
+    }
+
+    function damageTower(tower, dmg) {
+      if (!tower.alive) return;
+      tower.hp = Math.max(0, tower.hp - dmg);
+      if (tower.type === 'king') tower.active = true;
+      addParticles(tower.x, tower.y, tower.team === 'player' ? '#5ce1e6' : '#ff7b29', 6);
+
+      if (tower.hp <= 0) {
+        tower.alive = false;
+        SFX.towerDown();
+        triggerScreenShake();
+        addParticles(tower.x, tower.y, '#eab308', 22);
+
+        if (tower.team === 'enemy') {
+          battle.playerCrowns = tower.type === 'king' ? 3 : Math.min(3, battle.playerCrowns + 1);
+          document.getElementById('battle-player-crowns').textContent = battle.playerCrowns;
+          const eKing = battle.towers.find(t => t.id === 'e_king');
+          if (eKing) eKing.active = true;
+          if (tower.type === 'king') finishBattle(true);
+        } else {
+          battle.enemyCrowns = tower.type === 'king' ? 3 : Math.min(3, battle.enemyCrowns + 1);
+          document.getElementById('battle-enemy-crowns').textContent = battle.enemyCrowns;
+          const pKing = battle.towers.find(t => t.id === 'p_king');
+          if (pKing) pKing.active = true;
+          if (tower.type === 'king') finishBattle(false);
+        }
+      }
+    }
+
+    function getEnemyTemplate(id, mult) {
+      const map = {
+        goblin:          { id: 'cr_knight',    name: 'Гоблин',           hp: 95,  dmg: 18, speed: 52, range: 24, cd: 0.8 },
+        skeleton:        { id: 'cr_archers',   name: 'Скелет-лучник',    hp: 85,  dmg: 22, speed: 40, range: 95, cd: 0.95 },
+        orc:             { id: 'cr_valkyrie',  name: 'Орк-громила',      hp: 280, dmg: 34, speed: 30, range: 28, cd: 1.1 },
+        crawler:         { id: 'hk_zote',      name: 'Ползун Бездны',    hp: 125, dmg: 22, speed: 46, range: 24, cd: 0.85 },
+        mantis_warrior:  { id: 'hk_mantis',    name: 'Воин Богомол',     hp: 210, dmg: 36, speed: 52, range: 36, cd: 0.9 },
+        soul_twister:    { id: 'hk_crystal',   name: 'Маг Душ',          hp: 185, dmg: 40, speed: 34, range: 105,cd: 1.15 },
+        conehead:        { id: 'pvz_wallnut',  name: 'Зомби с конусом',  hp: 240, dmg: 26, speed: 32, range: 24, cd: 0.95 },
+        buckethead:      { id: 'pvz_torchwood',name: 'Зомби с ведром',   hp: 380, dmg: 32, speed: 28, range: 24, cd: 1.05 },
+        football_zombie: { id: 'pvz_chomper',  name: 'Футболист-зомби',  hp: 310, dmg: 42, speed: 54, range: 26, cd: 0.9 },
+        cube_fiend:      { id: 'fn_raven',     name: 'Монстр Куба',      hp: 220, dmg: 34, speed: 46, range: 28, cd: 0.88 },
+        marauder:        { id: 'fn_jonesy',    name: 'Мародёр Бури',     hp: 240, dmg: 42, speed: 38, range: 102,cd: 1.0 },
+        io_guard:        { id: 'fn_omega',     name: 'Элитный Боец ОП',  hp: 420, dmg: 48, speed: 32, range: 95, cd: 1.1 }
+      };
+      const base = map[id] || map.goblin;
+      return {
+        ...base,
+        hp: Math.round(base.hp * mult),
+        dmg: Math.round(base.dmg * mult)
+      };
+    }
+
+    function spawnWorldBoss(bossId, mult) {
+      SFX.towerDown();
+      triggerScreenShake();
+      const bosses = {
+        barbarian_king: { id: 'cr_megaknight', name: 'КОРОЛЬ ВАРВАРОВ', hp: Math.round(850 * mult),  dmg: Math.round(52 * mult), speed: 20, range: 34, cd: 1.3,  splash: 45 },
+        hollow_knight:  { id: 'hk_purevessel', name: 'ПОЛЫЙ РЫЦАРЬ',    hp: Math.round(1150 * mult), dmg: Math.round(64 * mult), speed: 22, range: 40, cd: 1.2,  splash: 48 },
+        zomboss_mech:   { id: 'pvz_gargantuar',name: 'МЕХ ЗОМБОССА',    hp: Math.round(1450 * mult), dmg: Math.round(74 * mult), speed: 18, range: 36, cd: 1.4,  splash: 50 },
+        cube_queen:     { id: 'fn_omega',      name: 'КОРОЛЕВА КУБА',    hp: Math.round(1800 * mult), dmg: Math.round(82 * mult), speed: 18, range: 105,cd: 1.2,  splash: 48 }
+      };
+      const b = bosses[bossId] || bosses.barbarian_king;
+      spawnBattleUnit('enemy', b, 1, false, true);
+      battle.bossUnit = battle.units[battle.units.length - 1];
+
+      const hud = document.getElementById('boss-hud-bar');
+      hud.classList.remove('hidden');
+      document.getElementById('boss-hud-name').textContent = b.name;
+      document.getElementById('boss-hud-hp').textContent = `${b.hp} / ${b.hp}`;
+      document.getElementById('boss-hud-fill').style.width = '100%';
+    }
+
+    function updateBattle(dt) {
+      battle.time += dt;
+      battle.idleTimer += dt;
+      battle.matchTimer = Math.max(0, battle.matchTimer - dt);
+
+      const mins = Math.floor(battle.matchTimer / 60);
+      const secs = Math.floor(battle.matchTimer % 60);
+      document.getElementById('battle-timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const isDoubleElixir = battle.matchTimer <= 60;
+      if (isDoubleElixir && !battle.doubleElixirAnnounced) {
+        battle.doubleElixirAnnounced = true;
+        showToast('x2 ДВОЙНАЯ ДУША / ЭЛИКСИР!');
+      }
+
+      if (battle.matchTimer <= 0) {
+        finishBattle(battle.playerCrowns >= battle.enemyCrowns);
+        return;
+      }
+
+      if (battle.idleTimer > 4.5 && battle.hintUids.length === 0) {
+        const pair = findFreeMatchingPair();
+        if (pair.length === 2) {
+          battle.hintUids = pair;
+          renderMahjongPyramid();
+        }
+      }
+
+      let bonusRate = 0;
+      battle.units.forEach(u => {
+        if (u.team === 'player' && u.auraElixir > 0) bonusRate += u.auraElixir;
+      });
+
+      const rate = (battle.baseElixirRate * (isDoubleElixir ? 1.85 : 1.0)) + bonusRate;
+      battle.elixir = Math.min(battle.maxElixir, battle.elixir + rate * dt);
+      document.getElementById('battle-elixir-num').textContent = Math.floor(battle.elixir);
+      document.getElementById('battle-elixir-bar').style.width = `${(battle.elixir / battle.maxElixir) * 100}%`;
+
+      if (battle.autoLane) battle.targetLane = computeSmartLane();
+
+      const mult = 1 + (battle.world.id * 5 + battle.levelIdx) * 0.08;
+
+      if (battle.level.bossId && !battle.bossSpawned && battle.time > 6.0) {
+        battle.bossSpawned = true;
+        spawnWorldBoss(battle.level.bossId, mult);
+      }
+
+      battle.enemySpawnTimer -= dt;
+      if (battle.enemySpawnTimer <= 0) {
+        const lane = Math.floor(Math.random() * 3);
+        const eId = battle.level.enemies[Math.floor(Math.random() * battle.level.enemies.length)];
+        spawnBattleUnit('enemy', getEnemyTemplate(eId, mult), lane);
+        battle.enemySpawnTimer = battle.level.spawnCd;
+      }
+
+      if (battle.bossUnit) {
+        if (battle.bossUnit.hp <= 0) {
+          battle.bossUnit = null;
+          document.getElementById('boss-hud-bar').classList.add('hidden');
+          addBattleText(cW / 2, cH * 0.35, 'БОСС ПОВЕРЖЕН!', '#5ce1e6');
+        } else {
+          document.getElementById('boss-hud-hp').textContent = `${Math.max(0, battle.bossUnit.hp)} / ${battle.bossUnit.maxHp}`;
+          document.getElementById('boss-hud-fill').style.width = `${Math.max(0, (battle.bossUnit.hp / battle.bossUnit.maxHp) * 100)}%`;
+        }
+      }
+
+      battle.towers.forEach(tower => {
+        if (!tower.alive) return;
+        if (tower.type === 'king' && !tower.active) return;
+        if (tower.atkCd > 0) { tower.atkCd -= dt; return; }
+
+        let closest = null;
+        let minD = tower.range;
+        battle.units.forEach(u => {
+          if (u.team !== tower.team && u.hp > 0) {
+            const d = Math.hypot(u.x - tower.x, u.y - tower.y);
+            if (d <= minD) { minD = d; closest = u; }
+          }
+        });
+
+        if (closest) {
+          tower.atkCd = tower.cd;
+          battle.projectiles.push({
+            x: tower.x, y: tower.y - 10, target: closest,
+            attacker: { team: tower.team, dmg: tower.dmg, splash: 0, slow: 0 }
+          });
+        }
+      });
+
+      for (let i = battle.units.length - 1; i >= 0; i--) {
+        const u = battle.units[i];
+        if (u.flash > 0) u.flash -= dt;
+        if (u.atkAnim > 0) u.atkAnim = Math.max(0, u.atkAnim - dt * 3.5);
+        if (u.slowTimer > 0) u.slowTimer -= dt;
+
+        if (u.frozen > 0) {
+          u.frozen -= dt;
+          continue;
+        }
+
+        const speedMult = u.slowTimer > 0 ? 0.55 : 1.0;
+        if (u.atkCd > 0) u.atkCd -= dt * speedMult;
+
+        let targetUnit = null;
+        let minDist = Infinity;
+        if (!u.buildingOnly) {
+          for (const other of battle.units) {
+            if (other.team !== u.team && other.lane === u.lane && other.hp > 0) {
+              const d = Math.abs(other.y - u.y);
+              if (d < minDist) { minDist = d; targetUnit = other; }
+            }
+          }
+        }
+
+        const targetTower = findTargetTower(u.team, u.lane);
+
+        if (targetUnit && minDist <= u.range) {
+          if (u.atkCd <= 0) {
+            u.atkCd = u.cd;
+            u.atkAnim = 1.0;
+            if (u.range > 55) {
+              SFX.shoot();
+              battle.projectiles.push({ x: u.x, y: u.y, target: targetUnit, attacker: u });
+            } else {
+              SFX.slash();
+              applyUnitHit(u, targetUnit);
+            }
+          }
+        } else if (targetTower) {
+          const distT = Math.hypot(targetTower.x - u.x, targetTower.y - u.y);
+          if (distT <= u.range + 16) {
+            if (u.atkCd <= 0) {
+              u.atkCd = u.cd;
+              u.atkAnim = 1.0;
+              if (u.range > 55) {
+                SFX.shoot();
+                battle.projectiles.push({ x: u.x, y: u.y, target: targetTower, isTower: true, attacker: u });
+              } else {
+                SFX.slash();
+                damageTower(targetTower, u.dmg);
+              }
+            }
+          } else {
+            const targetX = (targetTower.type === 'king' && ((u.team === 'player' && u.y < cH * 0.45) || (u.team === 'enemy' && u.y > cH * 0.55)))
+              ? targetTower.x
+              : laneCenterX(u.lane);
+            const dx = targetX - u.x;
+            const dy = targetTower.y - u.y;
+            const len = Math.hypot(dx, dy) || 1;
+            u.x += (dx / len) * u.speed * speedMult * dt;
+            u.y += (dy / len) * u.speed * speedMult * dt;
+            u.walkPhase += dt * (u.speed * 0.25);
+          }
+        }
+      }
+
+      for (let i = battle.projectiles.length - 1; i >= 0; i--) {
+        const p = battle.projectiles[i];
+        if (!p.target || (p.isTower ? !p.target.alive : p.target.hp <= 0)) {
+          battle.projectiles.splice(i, 1);
+          continue;
+        }
+        const dx = p.target.x - p.x;
+        const dy = p.target.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        const step = 330 * dt;
+        if (dist <= step) {
+          if (p.isTower) damageTower(p.target, p.attacker.dmg);
+          else applyUnitHit(p.attacker, p.target);
+          battle.projectiles.splice(i, 1);
+        } else {
+          p.x += (dx / dist) * step;
+          p.y += (dy / dist) * step;
+        }
+      }
+
+      for (let i = battle.units.length - 1; i >= 0; i--) {
+        const u = battle.units[i];
+        if (u.hp <= 0) {
+          addParticles(u.x, u.y, u.team === 'player' ? '#5ce1e6' : '#ff7b29', 9);
+          battle.units.splice(i, 1);
+        }
+      }
+
+      for (let i = battle.laneEffects.length - 1; i >= 0; i--) {
+        battle.laneEffects[i].timer -= dt;
+        if (battle.laneEffects[i].timer <= 0) battle.laneEffects.splice(i, 1);
+      }
+      for (let i = battle.particles.length - 1; i >= 0; i--) {
+        const pt = battle.particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+        if (pt.life <= 0) battle.particles.splice(i, 1);
+      }
+      for (let i = battle.texts.length - 1; i >= 0; i--) {
+        const ft = battle.texts[i];
+        ft.y -= 24 * dt; ft.life -= dt;
+        if (ft.life <= 0) battle.texts.splice(i, 1);
+      }
+    }
+
+    function applyUnitHit(attacker, target) {
+      target.hp -= attacker.dmg;
+      target.flash = 0.16;
+      if (attacker.slow) target.slowTimer = attacker.slow;
+
+      if (attacker.splash > 0) {
+        battle.units.forEach(other => {
+          if (other.team !== attacker.team && other.lane === attacker.lane && other !== target && Math.abs(other.y - target.y) <= attacker.splash) {
+            other.hp -= Math.round(attacker.dmg * 0.65);
+            other.flash = 0.15;
+          }
+        });
+      }
+      addParticles(target.x, target.y, attacker.team === 'player' ? '#5ce1e6' : '#ff7b29', 5);
+    }
+
+    // =========================================================
+    // 11. ОТРИСОВКА АРЕНЫ CLASH ROYALE, БАШЕН И СПРАЙТОВ
+    // =========================================================
+    function drawArenaTower(t) {
+      ctx.save();
+      ctx.translate(t.x, t.y);
+
+      if (!t.alive) {
+        ctx.fillStyle = '#1e293b';
+        fillRoundRect(ctx, -14, -10, 28, 20, 4); ctx.fill();
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      const isKing = t.type === 'king';
+      const w = isKing ? 34 : 26;
+      const h = isKing ? 30 : 24;
+      const isPlayer = t.team === 'player';
+
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.beginPath(); ctx.ellipse(0, h / 2 + 2, w * 0.65, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = isPlayer ? '#1e293b' : '#291d24';
+      ctx.strokeStyle = isPlayer ? '#5ce1e6' : '#ff7b29';
+      ctx.lineWidth = 2;
+      fillRoundRect(ctx, -w / 2, -h / 2, w, h, 5); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = isPlayer ? '#0284c7' : '#dc2626';
+      ctx.fillRect(-w / 2 + 2, -h / 2 + 2, w - 4, 6);
+
+      if (isKing) {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-7, -3); ctx.lineTo(-4, -9); ctx.lineTo(0, -5); ctx.lineTo(4, -9); ctx.lineTo(7, -3);
+        ctx.closePath(); ctx.fill();
+      }
+
+      const bw = w + 10;
+      const by = isPlayer ? h / 2 + 5 : -h / 2 - 9;
+      ctx.fillStyle = 'rgba(7, 9, 16, 0.9)';
+      ctx.fillRect(-bw / 2, by, bw, 4.5);
+      ctx.fillStyle = isPlayer ? '#5ce1e6' : '#ff7b29';
+      ctx.fillRect(-bw / 2, by, bw * Math.max(0, t.hp / t.maxHp), 4.5);
+
+      ctx.restore();
+    }
+
+    function drawBattleArena() {
+      ctx.clearRect(0, 0, cW, cH);
+      const laneW = cW / 3;
+      const tc = battle.world.themeColors;
+      const riverY = cH * 0.5;
+
+      ctx.fillStyle = tc.topGrass;
+      ctx.fillRect(0, 0, cW, riverY);
+      ctx.fillStyle = tc.botGrass;
+      ctx.fillRect(0, riverY, cW, cH - riverY);
+
+      for (let l = 0; l < 3; l++) {
+        const cx = laneCenterX(l);
+        ctx.fillStyle = tc.path;
+        ctx.fillRect(cx - 16, 26, 32, cH - 52);
+
+        if (l > 0) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.setLineDash([4, 6]);
+          ctx.beginPath();
+          ctx.moveTo(l * laneW, 12);
+          ctx.lineTo(l * laneW, cH - 12);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      ctx.fillStyle = tc.river;
+      ctx.fillRect(0, riverY - 9, cW, 18);
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, riverY - 9); ctx.lineTo(cW, riverY - 9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, riverY + 9); ctx.lineTo(cW, riverY + 9); ctx.stroke();
+
+      for (let l = 0; l < 3; l++) {
+        const cx = laneCenterX(l);
+        ctx.fillStyle = tc.bridge;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        fillRoundRect(ctx, cx - 19, riverY - 12, 38, 24, 4);
+        ctx.fill(); ctx.stroke();
+      }
+
+      const pulse = 0.10 + Math.sin(battle.time * 5) * 0.04;
+      ctx.fillStyle = battle.autoLane ? `rgba(92, 225, 230, ${pulse})` : `rgba(234, 179, 8, ${pulse + 0.06})`;
+      ctx.fillRect(battle.targetLane * laneW + 2, 10, laneW - 4, cH - 20);
+
+      battle.laneEffects.forEach(ef => {
+        ctx.fillStyle = (ef.type === 'fireball' || ef.type === 'cherry' || ef.type === 'jalapeno' || ef.type === 'rocket')
+          ? 'rgba(255, 123, 41, 0.36)'
+          : (ef.type === 'zap' || ef.type === 'boogie')
+            ? 'rgba(56, 189, 248, 0.36)'
+            : 'rgba(168, 85, 247, 0.36)';
+        ctx.fillRect(ef.lane * laneW + 2, 10, laneW - 4, cH - 20);
+      });
+
+      battle.towers.forEach(t => drawArenaTower(t));
+
+      const sorted = [...battle.units].sort((a, b) => a.y - b.y);
+      sorted.forEach(u => {
+        const dir = u.team === 'player' ? -1 : 1;
+        const thrust = u.atkAnim * 6 * dir;
+        const r = u.radius;
+
+        ctx.save();
+        ctx.translate(u.x, u.y + thrust);
+
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.72, r * 0.85, r * 0.38, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.fill();
+        ctx.strokeStyle = u.team === 'player' ? '#5ce1e6' : '#ff7b29';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        const spriteSize = r * 2.3;
+        const offCanvas = getCachedSpriteFrame(u.cardId, u.walkPhase, u.atkAnim, u.isElite);
+        ctx.drawImage(offCanvas, -spriteSize / 2, -spriteSize / 2, spriteSize, spriteSize);
+
+        if (u.flash > 0) {
+          ctx.fillStyle = 'rgba(255,255,255,0.5)';
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        }
+        if (u.frozen > 0) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.restore();
+
+        if (!u.isBoss) {
+          const bw = r * 2.1;
+          ctx.fillStyle = 'rgba(7, 9, 16, 0.88)';
+          ctx.fillRect(u.x - bw / 2, u.y - r - 10, bw, 3.8);
+          ctx.fillStyle = u.team === 'player' ? '#5ce1e6' : '#ff7b29';
+          ctx.fillRect(u.x - bw / 2, u.y - r - 10, bw * Math.max(0, u.hp / u.maxHp), 3.8);
+        }
+      });
+
+      battle.projectiles.forEach(p => {
+        ctx.fillStyle = p.attacker.team === 'player' ? '#5ce1e6' : '#ff7b29';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      battle.particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      battle.texts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life * 1.5);
+        ctx.font = '900 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#040509';
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
+    const spriteBuffer = document.createElement('canvas');
+    spriteBuffer.width = 56;
+    spriteBuffer.height = 56;
+    function getCachedSpriteFrame(cardId, phase, atkAnim, isElite) {
+      drawCardArtOnCanvas(spriteBuffer, cardId, phase, atkAnim, isElite);
+      return spriteBuffer;
+    }
+
+    function battleLoop(ts) {
+      if (!battle.active) return;
+      const dt = Math.min((ts - battle.lastFrame) / 1000, 0.05);
+      battle.lastFrame = ts;
+
+      updateBattle(dt);
+      drawBattleArena();
+      requestAnimationFrame(battleLoop);
+    }
+
+    // =========================================================
+    // 12. ЗАПУСК И ЗАВЕРШЕНИЕ БОЯ
+    // =========================================================
+    function startStageBattle() {
+      const world = WORLDS[playerData.selectedWorld];
+      const levelIdx = Math.min(4, playerData.worldProgress[world.id]);
+      const level = world.levels[levelIdx];
+
+      document.getElementById('lobby-view').classList.add('hidden');
+      document.getElementById('battle-view').classList.remove('hidden');
+      document.getElementById('battle-stage-pill').textContent = level.code;
+      document.getElementById('boss-hud-bar').classList.add('hidden');
+
+      battle.active = true;
+      battle.world = world;
+      battle.level = level;
+      battle.levelIdx = levelIdx;
+      battle.matchTimer = 150;
+      battle.doubleElixirAnnounced = false;
+      battle.elixir = 6.5;
+      battle.units = [];
+      battle.projectiles = [];
+      battle.particles = [];
+      battle.texts = [];
+      battle.laneEffects = [];
+      battle.playerCrowns = 0;
+      battle.enemyCrowns = 0;
+      battle.enemySpawnTimer = 2.0;
+      battle.bossSpawned = false;
+      battle.bossUnit = null;
+      battle.time = 0;
+      battle.combo = 0;
+
+      document.getElementById('battle-player-crowns').textContent = '0';
+      document.getElementById('battle-enemy-crowns').textContent = '0';
+      document.getElementById('battle-combo-banner').classList.add('hidden');
+
+      resizeArenaCanvas();
+      initArenaTowers(level.towerHp, level.kingHp);
+      updateLaneModeBadge();
+      dealSolvableMahjong();
+
+      battle.lastFrame = performance.now();
+      requestAnimationFrame(battleLoop);
+    }
+
+    function finishBattle(isVictory) {
+      battle.active = false;
+      const modal = document.getElementById('battle-result-modal');
+      const crownsRow = document.getElementById('result-crowns-row');
+      crownsRow.innerHTML = '';
+
+      const earnedCrowns = isVictory ? Math.max(1, battle.playerCrowns) : battle.playerCrowns;
+      for (let i = 0; i < 3; i++) {
+        const active = i < earnedCrowns;
+        crownsRow.innerHTML += `<svg class="w-9 h-9 ${active ? 'text-amber-400' : 'text-slate-700'}" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11l5 4 4-6 4 6 5-4-2 9H5L3 7z"/></svg>`;
+      }
+
+      if (isVictory) {
+        SFX.win();
+        const chestType = battle.level.chest;
+        const chestMeta = CHEST_TYPES[chestType];
+        const goldReward = 45 + (battle.world.id * 5 + battle.levelIdx) * 12;
+        const gemReward = 6 + battle.world.id * 2 + battle.levelIdx;
+
+        playerData.gold += goldReward;
+        playerData.gems += gemReward;
+        playerData.crowns += earnedCrowns;
+        playerData.earnedChests.push(chestType);
+        playerData.freeChestReady = true;
+
+        if (playerData.worldProgress[battle.world.id] === battle.levelIdx && battle.levelIdx < 4) {
+          playerData.worldProgress[battle.world.id] += 1;
+        }
+        saveProgress();
+
+        document.getElementById('result-title').textContent = 'ПОБЕДА НА АРЕНЕ!';
+        document.getElementById('result-subtitle').textContent = `Этап ${battle.level.code} пройден! Получен трофейный сундук.`;
+        document.getElementById('result-rewards-box').classList.remove('hidden');
+        document.getElementById('res-gold').textContent = `+${goldReward}`;
+        document.getElementById('res-gems').textContent = `+${gemReward}`;
+        document.getElementById('res-chest-name').textContent = chestMeta.name;
+        drawChestSprite(document.getElementById('res-chest-canvas'), chestType);
+      } else {
+        SFX.lose();
+        document.getElementById('result-title').textContent = 'ПОРАЖЕНИЕ';
+        document.getElementById('result-subtitle').textContent = 'Улучши карты в колоде или открой сундуки для усиления отряда!';
+        document.getElementById('result-rewards-box').classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-play-stage').onclick = () => {
+      SFX.click();
+      startStageBattle();
+    };
+
+    document.getElementById('btn-quit-battle').onclick = () => {
+      battle.active = false;
+      document.getElementById('battle-view').classList.add('hidden');
+      document.getElementById('lobby-view').classList.remove('hidden');
+      refreshLobbyUI();
+    };
+
+    document.getElementById('btn-result-continue').onclick = () => {
+      SFX.click();
+      document.getElementById('battle-result-modal').classList.add('hidden');
+      document.getElementById('battle-view').classList.add('hidden');
+      document.getElementById('lobby-view').classList.remove('hidden');
+      refreshLobbyUI();
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', refreshLobbyUI);
+    } else {
+      refreshLobbyUI();
+    }
+  </script>
+</body>
+</html>
