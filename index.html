@@ -91,6 +91,7 @@
     .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .col-span-2 { grid-column: span 2 / span 2; }
 
     .gap-1 { gap: 4px; }
@@ -424,6 +425,13 @@
     }
     .card-reveal { animation: cardFlipIn 0.36s cubic-bezier(.2,.9,.3,1.1) forwards; }
 
+    @keyframes bannerSlideIn {
+      0% { transform: scale(0.75) translateY(-12px); opacity: 0; }
+      70% { transform: scale(1.04) translateY(2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .victory-banner-anim { animation: bannerSlideIn 0.45s cubic-bezier(.2,.9,.3,1.15) forwards; }
+
     .soul-vessel-fill {
       background: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #5ce1e6 100%);
       box-shadow: 0 0 12px rgba(92, 225, 230, 0.85);
@@ -491,7 +499,7 @@
         </div>
 
         <div class="bg-[#131926]/95 border border-slate-700/80 rounded-3xl p-3.5 shadow-2xl relative overflow-hidden">
-          <div id="world-levels-bar" class="grid grid-cols-5 gap-1 mb-3"></div>
+          <div id="world-levels-bar" class="grid grid-cols-6 gap-1 mb-3"></div>
 
           <div class="flex items-center justify-between mb-1.5">
             <div>
@@ -675,6 +683,14 @@
         <div id="battle-combo-banner" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-20 bg-[#070910]/95 border border-amber-400 text-amber-300 font-black text-[10px] px-3 py-0.5 rounded-full shadow-lg whitespace-nowrap pointer-events-none">
           РЕЗОНАНС ДУШИ x2! УСИЛЕННЫЙ ПРИЗЫВ!
         </div>
+
+        <!-- Оверлей кинематографичной победы/поражения на арене -->
+        <div id="arena-cinematic-banner" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center pointer-events-none bg-[#040509]/35">
+          <div id="cinematic-badge" class="victory-banner-anim px-5 py-2.5 rounded-2xl border-2 border-[#5ce1e6] bg-[#070910]/95 shadow-2xl text-center">
+            <div id="cinematic-sub" class="text-[10px] font-black uppercase tracking-widest text-amber-300">БАШНИ РАЗРУШЕНЫ</div>
+            <div id="cinematic-main" class="font-gothic text-xl font-black text-[#5ce1e6] tracking-wider mt-0.5">ПОБЕДА!</div>
+          </div>
+        </div>
       </section>
 
       <!-- ПОЛОСА СОСУДА ДУШИ (ЭЛИКСИР 0-10) -->
@@ -824,243 +840,7 @@
 
   <script>
     // =========================================================
-    // 0. ПЕРЕХВАТ ОШИБОК И БЕЗОПАСНОЕ ХРАНИЛИЩЕ ДЛЯ SANDBOX IFRAME
-    // =========================================================
-    function showRuntimeError(msg) {
-      try {
-        const box = document.getElementById('runtime-error-box');
-        if (box) {
-          box.textContent = 'Ошибка запуска: ' + msg;
-          box.classList.remove('hidden');
-        }
-      } catch (e) {}
-    }
-
-    // Универсальный тач-фикс для iOS Safari и Telegram QuickLook WebView
-    (function setupMobileTapBridge() {
-      let touchStartX = 0;
-      let touchStartY = 0;
-      let touchStartTime = 0;
-      let lastTouchHandledAt = 0;
-
-      document.addEventListener('touchstart', function (e) {
-        if (!e.touches || e.touches.length !== 1) return;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        touchStartTime = Date.now();
-      }, { passive: true, capture: true });
-
-      document.addEventListener('touchend', function (e) {
-        if (!e.changedTouches || e.changedTouches.length !== 1) return;
-        const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
-        const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
-        const dt = Date.now() - touchStartTime;
-
-        if (dx > 16 || dy > 16 || dt > 650) return;
-
-        const target = e.target && e.target.closest
-          ? e.target.closest('button, .mj-tile, .lane-tap, .nav-tab-btn, .ufilter-btn, #chest-stage-area')
-          : null;
-
-        if (!target || target.disabled) return;
-
-        lastTouchHandledAt = Date.now();
-        if (typeof target.onclick === 'function') {
-          e.preventDefault();
-          target.onclick.call(target, e);
-        } else {
-          target.click();
-        }
-      }, { passive: false, capture: true });
-
-      document.addEventListener('click', function (e) {
-        if (Date.now() - lastTouchHandledAt < 420) {
-          e.stopImmediatePropagation();
-          e.preventDefault();
-        }
-      }, true);
-    })();
-
-    window.addEventListener('error', function (ev) {
-      showRuntimeError((ev && ev.message) ? ev.message : 'Неизвестная ошибка скрипта');
-    });
-
-    window.addEventListener('unhandledrejection', function (ev) {
-      showRuntimeError((ev && ev.reason) ? String(ev.reason) : 'Ошибка Promise');
-    });
-
-    const safeStorage = (() => {
-      const mem = {};
-      return {
-        getItem(key) {
-          try {
-            if (typeof window !== 'undefined' && window.localStorage) {
-              const val = window.localStorage.getItem(key);
-              if (val !== null) return val;
-            }
-          } catch (e) {}
-          return Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : null;
-        },
-        setItem(key, value) {
-          mem[key] = String(value);
-          try {
-            if (typeof window !== 'undefined' && window.localStorage) {
-              window.localStorage.setItem(key, String(value));
-            }
-          } catch (e) {}
-        }
-      };
-    })();
-
-    /**
-     * HOLLOW CLASH: MULTIVERSE (Автономная офлайн-сборка)
-     */
-
-    // =========================================================
-    // 1. ЗВУКОВОЙ ДВИЖОК (Web Audio API)
-    // =========================================================
-    const SFX = (() => {
-      let ctx = null;
-      let muted = false;
-
-      function play(freq, type = 'sine', dur = 0.1, vol = 0.08, endFreq = null) {
-        if (muted) return;
-        try {
-          if (!ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) ctx = new AC();
-          }
-          if (!ctx) return;
-          if (ctx.state === 'suspended') ctx.resume();
-
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, ctx.currentTime);
-          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + dur);
-          gain.gain.setValueAtTime(vol, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + dur);
-        } catch (e) {}
-      }
-
-      return {
-        toggle() { muted = !muted; return !muted; },
-        isMuted() { return muted; },
-        click() { play(560, 'triangle', 0.06, 0.07, 740); },
-        blocked() { play(145, 'sawtooth', 0.12, 0.08, 90); },
-        match(combo = 1) {
-          const f = 500 + Math.min(combo, 5) * 60;
-          play(f, 'sine', 0.12, 0.11, f * 1.38);
-          setTimeout(() => play(f * 1.5, 'triangle', 0.14, 0.08), 55);
-        },
-        slash() { play(330, 'triangle', 0.07, 0.05, 130); },
-        shoot() { play(660, 'sine', 0.06, 0.04, 310); },
-        boom() { play(115, 'sawtooth', 0.34, 0.16, 32); },
-        towerDown() {
-          play(180, 'sawtooth', 0.25, 0.16, 65);
-          setTimeout(() => play(120, 'square', 0.3, 0.14, 45), 110);
-        },
-        chestTap() { play(440, 'triangle', 0.1, 0.11, 700); },
-        chestRare() {
-          play(523, 'triangle', 0.12, 0.12);
-          setTimeout(() => play(659, 'triangle', 0.12, 0.12), 80);
-          setTimeout(() => play(880, 'triangle', 0.25, 0.15), 160);
-        },
-        win() {
-          play(440, 'triangle', 0.14, 0.13);
-          setTimeout(() => play(554, 'triangle', 0.14, 0.13), 100);
-          setTimeout(() => play(659, 'triangle', 0.28, 0.16), 200);
-        },
-        lose() { play(220, 'sawtooth', 0.42, 0.15, 65); }
-      };
-    })();
-
-    // =========================================================
-    // 2. БАЗА ИЗ 44 ПЕРСОНАЖЕЙ И ЗАКЛИНАНИЙ (CR • HK • PVZ • FN)
-    // =========================================================
-    const RARITY_META = {
-      common:    { label: 'Обычная',     badge: 'bg-slate-700 text-slate-200',     border: 'rarity-common',    accent: '#94a3b8' },
-      rare:      { label: 'Редкая',      badge: 'bg-[#ff7b29] text-[#070910]',     border: 'rarity-rare',      accent: '#ff7b29' },
-      epic:      { label: 'Эпическая',   badge: 'bg-purple-500 text-white',        border: 'rarity-epic',      accent: '#a855f7' },
-      legendary: { label: 'Легендарная', badge: 'bg-[#5ce1e6] text-[#070910]',     border: 'rarity-legendary', accent: '#5ce1e6' }
-    };
-
-    const CARDS_DB = [
-      // 1. CLASH ROYALE (11 КАРТ)
-      { id: 'cr_knight',    universe: 'Clash Royale', name: 'Рыцарь',       rarity: 'common',    cost: 3, kind: 'unit',  hp: 310, dmg: 34, speed: 38, range: 26,  cd: 0.9,  color: '#38bdf8', desc: 'Надёжный боец ближнего боя в стальных доспехах.' },
-      { id: 'cr_archers',   universe: 'Clash Royale', name: 'Лучницы',      rarity: 'common',    cost: 3, kind: 'unit',  hp: 150, dmg: 26, speed: 42, range: 105, cd: 0.85, count: 2, color: '#f472b6', desc: 'Пара метких лучниц, прикрывающих линию издалека.' },
-      { id: 'cr_zap',       universe: 'Clash Royale', name: 'Разряд',       rarity: 'common',    cost: 2, kind: 'spell', effect: 'zap', val: 85,                     color: '#38bdf8', desc: 'Оглушает врагов на линии на 1.5с и наносит урон.' },
-      { id: 'cr_musketeer', universe: 'Clash Royale', name: 'Мушкетёр',     rarity: 'rare',      cost: 4, kind: 'unit',  hp: 210, dmg: 52, speed: 36, range: 120, cd: 1.0,  color: '#a855f7', desc: 'Дальнобойный стрелок с мощным мушкетом.' },
-      { id: 'cr_valkyrie',  universe: 'Clash Royale', name: 'Валькирия',    rarity: 'rare',      cost: 4, kind: 'unit',  hp: 370, dmg: 44, speed: 38, range: 30,  cd: 1.05, splash: 42, color: '#fb923c', desc: 'Крутится с секирой, нанося урон всем врагам вокруг.' },
-      { id: 'cr_minipekka', universe: 'Clash Royale', name: 'Мини-П.Е.К.К.А',rarity: 'rare',     cost: 4, kind: 'unit',  hp: 290, dmg: 96, speed: 46, range: 26,  cd: 1.25, color: '#22d3ee', desc: 'Сокрушительные удары мечом по одиночным целям и башням.' },
-      { id: 'cr_giant',     universe: 'Clash Royale', name: 'Гигант',       rarity: 'rare',      cost: 5, kind: 'unit',  hp: 760, dmg: 58, speed: 24, range: 28,  cd: 1.35, buildingOnly: true, color: '#d97706', desc: 'Огромный танк, игнорирует врагов и идёт прямо к башням!' },
-      { id: 'cr_fireball',  universe: 'Clash Royale', name: 'Огн. шар',     rarity: 'rare',      cost: 4, kind: 'spell', effect: 'fireball', val: 210,               color: '#f97316', desc: 'Испепеляет врагов на выбранной линии.' },
-      { id: 'cr_wizard',    universe: 'Clash Royale', name: 'Колдун',       rarity: 'epic',      cost: 5, kind: 'unit',  hp: 215, dmg: 64, speed: 36, range: 110, cd: 1.15, splash: 44, color: '#60a5fa', desc: 'Швыряет взрывные огненные шары по скоплениям врагов.' },
-      { id: 'cr_prince',    universe: 'Clash Royale', name: 'Принц',        rarity: 'epic',      cost: 5, kind: 'unit',  hp: 410, dmg: 85, speed: 54, range: 32,  cd: 1.15, color: '#facc15', desc: 'Стремительный всадник с копьём, пробивающий линию.' },
-      { id: 'cr_megaknight',universe: 'Clash Royale', name: 'Мегарыцарь',   rarity: 'legendary', cost: 6, kind: 'unit',  hp: 820, dmg: 88, speed: 34, range: 34,  cd: 1.3,  splash: 52, color: '#334155', desc: 'Тяжёлый титан в шипастых латах с мощным ударом по площади.' },
-
-      // 2. HOLLOW KNIGHT (11 КАРТ)
-      { id: 'hk_knight',    universe: 'Hollow Knight', name: 'Рыцарь Гвоздя',rarity: 'common',   cost: 2, kind: 'unit',  hp: 220, dmg: 34, speed: 46, range: 28,  cd: 0.85, color: '#e8e6df', desc: 'Сосуд Бездны с острым Гвоздём.' },
-      { id: 'hk_zote',      universe: 'Hollow Knight', name: 'Зот Могучий',  rarity: 'common',   cost: 1, kind: 'unit',  hp: 115, dmg: 16, speed: 56, range: 24,  cd: 0.72, color: '#94a3b8', desc: 'Дёшево отвлекает врагов всего за 1 единицу Души.' },
-      { id: 'hk_grub',      universe: 'Hollow Knight', name: 'Личинка',      rarity: 'common',   cost: 0, kind: 'spell', effect: 'elixir', val: 3,                   color: '#4ade80', desc: 'Спасённая личинка дарит +3 Души/Эликсира мгновенно!' },
-      { id: 'hk_quirrel',   universe: 'Hollow Knight', name: 'Квиррел',      rarity: 'rare',     cost: 3, kind: 'unit',  hp: 245, dmg: 44, speed: 52, range: 30,  cd: 0.72, color: '#38bdf8', desc: 'Стремительный фехтовальщик в маске Мономона.' },
-      { id: 'hk_dung',      universe: 'Hollow Knight', name: 'Навозн. Страж',rarity: 'rare',     cost: 4, kind: 'unit',  hp: 430, dmg: 46, speed: 36, range: 34,  cd: 1.05, splash: 40, color: '#b45309', desc: 'Героический защитник с мощным натиском по площади.' },
-      { id: 'hk_shadesoul', universe: 'Hollow Knight', name: 'Теневая Душа', rarity: 'rare',     cost: 3, kind: 'spell', effect: 'shadesoul', val: 185,              color: '#5ce1e6', desc: 'Выпускает сгусток Души, пробивающий всю линию.' },
-      { id: 'hk_hornet',    universe: 'Hollow Knight', name: 'Хорнет',       rarity: 'epic',     cost: 4, kind: 'unit',  hp: 255, dmg: 58, speed: 60, range: 48,  cd: 0.85, splash: 42, color: '#f43f5e', desc: 'Защитница Халлоунеста: молниеносные выпады Иглой.' },
-      { id: 'hk_mantis',    universe: 'Hollow Knight', name: 'Лорд Богомол', rarity: 'epic',     cost: 4, kind: 'unit',  hp: 280, dmg: 64, speed: 56, range: 44,  cd: 0.82, color: '#a855f7', desc: 'Грациозный воин племени Богомолов с дальней атакой копьём.' },
-      { id: 'hk_crystal',   universe: 'Hollow Knight', name: 'Кристал. Страж',rarity: 'epic',    cost: 4, kind: 'unit',  hp: 340, dmg: 56, speed: 30, range: 115, cd: 1.2,  color: '#e879f9', desc: 'Прожигает врагов сфокусированными кристальными лучами.' },
-      { id: 'hk_grimm',     universe: 'Hollow Knight', name: 'Мастер Гримм', rarity: 'legendary',cost: 5, kind: 'unit',  hp: 410, dmg: 78, speed: 45, range: 100, cd: 0.95, splash: 46, color: '#e11d48', desc: 'Владыка Кошмара атакует алым пламенем по площади.' },
-      { id: 'hk_purevessel',universe: 'Hollow Knight', name: 'Чистый Сосуд', rarity: 'legendary',cost: 6, kind: 'unit',  hp: 740, dmg: 95, speed: 42, range: 42,  cd: 1.05, splash: 48, color: '#f8fafc', desc: 'Идеальный сосуд с клинком чистого света и мощью Души.' },
-
-      // 3. PLANTS VS. ZOMBIES (11 КАРТ)
-      { id: 'pvz_pea',      universe: 'PvZ',           name: 'Горохострел',  rarity: 'common',   cost: 2, kind: 'unit',  hp: 135, dmg: 26, speed: 34, range: 115, cd: 0.9,  color: '#4ade80', desc: 'Классический боец дальней дистанции.' },
-      { id: 'pvz_sunflower',universe: 'PvZ',           name: 'Подсолнух',    rarity: 'common',   cost: 2, kind: 'unit',  hp: 165, dmg: 12, speed: 12, range: 60,  cd: 1.5,  auraElixir: 0.48, color: '#facc15', desc: 'Пока жив на арене, ускоряет приток Души/Эликсира!' },
-      { id: 'pvz_wallnut',  universe: 'PvZ',           name: 'Стенорех',     rarity: 'common',   cost: 2, kind: 'unit',  hp: 490, dmg: 8,  speed: 14, range: 20,  cd: 1.6,  color: '#b45309', desc: 'Живой щит с огромным запасом прочности.' },
-      { id: 'pvz_mine',     universe: 'PvZ',           name: 'Картоф. Мина', rarity: 'common',   cost: 2, kind: 'spell', effect: 'mine', val: 165,                   color: '#d97706', desc: 'Мгновенно подрывает ближайших врагов на линии.' },
-      { id: 'pvz_snowpea',  universe: 'PvZ',           name: 'Ледяной Горох',rarity: 'rare',     cost: 3, kind: 'unit',  hp: 170, dmg: 30, speed: 34, range: 115, cd: 0.95, slow: 2.4, color: '#38bdf8', desc: 'Замораживающие горошины замедляют врагов на 45%.' },
-      { id: 'pvz_repeater', universe: 'PvZ',           name: 'Двойной Горох',rarity: 'rare',     cost: 3, kind: 'unit',  hp: 185, dmg: 44, speed: 35, range: 115, cd: 0.85, color: '#22c55e', desc: 'Двойная скорострельность для плотного подавления линии.' },
-      { id: 'pvz_chomper',  universe: 'PvZ',           name: 'Зубастик',     rarity: 'rare',     cost: 4, kind: 'unit',  hp: 310, dmg: 86, speed: 40, range: 28,  cd: 1.3,  color: '#a855f7', desc: 'Наносит чудовищный урон укусами вблизи.' },
-      { id: 'pvz_cherry',   universe: 'PvZ',           name: 'Вишн. Бомба',  rarity: 'epic',     cost: 4, kind: 'spell', effect: 'cherry', val: 295,                 color: '#ef4444', desc: 'Мощнейший взрыв, сметающий толпу на линии!' },
-      { id: 'pvz_jalapeno', universe: 'PvZ',           name: 'Халапеньо',    rarity: 'epic',     cost: 4, kind: 'spell', effect: 'jalapeno', val: 250,               color: '#dc2626', desc: 'Выжигает всю линию огненной волной от базы до башни!' },
-      { id: 'pvz_torchwood',universe: 'PvZ',           name: 'Древофакел',   rarity: 'epic',     cost: 4, kind: 'unit',  hp: 460, dmg: 48, speed: 26, range: 35,  cd: 1.1,  splash: 42, color: '#ea580c', desc: 'Пылающий пень-танк, поджигающий всех вокруг.' },
-      { id: 'pvz_gargantuar',universe:'PvZ',           name: 'Гаргантюа',    rarity: 'legendary',cost: 6, kind: 'unit',  hp: 880, dmg: 105,speed: 24, range: 34,  cd: 1.45, splash: 46, color: '#65a30d', desc: 'Гигант со столбом, крушащий башни и отряды.' },
-
-      // 4. FORTNITE (11 КАРТ)
-      { id: 'fn_jonesy',    universe: 'Fortnite',      name: 'Джоунси',      rarity: 'common',   cost: 2, kind: 'unit',  hp: 155, dmg: 26, speed: 44, range: 102, cd: 0.78, color: '#38bdf8', desc: 'Стреляет очередями из штурмовой винтовки.' },
-      { id: 'fn_peely',     universe: 'Fortnite',      name: 'Банан Peely',  rarity: 'common',   cost: 2, kind: 'unit',  hp: 210, dmg: 28, speed: 48, range: 30,  cd: 0.85, color: '#facc15', desc: 'Ловкий и живучий боец ближнего боя.' },
-      { id: 'fn_slurp',     universe: 'Fortnite',      name: 'Ядрёный отвар',rarity: 'common',   cost: 2, kind: 'spell', effect: 'slurp', val: 165,                  color: '#22d3ee', desc: 'Восстанавливает здоровье всем союзникам на выбранной линии.' },
-      { id: 'fn_fishstick', universe: 'Fortnite',      name: 'Карась',       rarity: 'rare',     cost: 3, kind: 'unit',  hp: 225, dmg: 38, speed: 48, range: 85,  cd: 0.85, color: '#fb923c', desc: 'Быстрый стрелок с пистолетом-пулемётом.' },
-      { id: 'fn_cuddle',    universe: 'Fortnite',      name: 'Капитан Обним.',rarity:'rare',     cost: 3, kind: 'unit',  hp: 295, dmg: 42, speed: 42, range: 32,  cd: 0.9,  color: '#f472b6', desc: 'Крепкий штурмовик в розовом костюме.' },
-      { id: 'fn_boogie',    universe: 'Fortnite',      name: 'Буги-бомба',   rarity: 'rare',     cost: 3, kind: 'spell', effect: 'boogie', val: 3.5,                 color: '#e879f9', desc: 'Заставляет врагов на линии танцевать (полный стан на 3.5с)!' },
-      { id: 'fn_raven',     universe: 'Fortnite',      name: 'Ворон',        rarity: 'epic',     cost: 4, kind: 'unit',  hp: 260, dmg: 62, speed: 46, range: 95,  cd: 0.95, splash: 38, color: '#6366f1', desc: 'Мрачный охотник из Разлома с тёмными зарядами.' },
-      { id: 'fn_meowscles', universe: 'Fortnite',      name: 'Мяускул',     rarity: 'epic',     cost: 4, kind: 'unit',  hp: 450, dmg: 68, speed: 42, range: 30,  cd: 1.0,  color: '#f8fafc', desc: 'Мускулистый кот-тяжеловес с сокрушительными ударами.' },
-      { id: 'fn_rpg',       universe: 'Fortnite',      name: 'Ракетница',    rarity: 'epic',     cost: 4, kind: 'spell', effect: 'rocket', val: 260,                 color: '#f97316', desc: 'Прямой ракетный удар по вражеской группе на линии.' },
-      { id: 'fn_stormflip', universe: 'Fortnite',      name: 'Переворот Бури',rarity:'legendary',cost: 4, kind: 'spell', effect: 'storm', val: 320,                  color: '#9333ea', desc: 'Накрывает всю линию смертоносной Бурей!' },
-      { id: 'fn_omega',     universe: 'Fortnite',      name: 'Омега',        rarity: 'legendary',cost: 5, kind: 'unit',  hp: 540, dmg: 84, speed: 40, range: 90,  cd: 0.95, splash: 46, color: '#ef4444', desc: 'Кибер-злодей в неоновой броне с плазменным шквалом.' }
-    ];
-
-    const CARDS_MAP = Object.fromEntries(CARDS_DB.map(c => [c.id, c]));
-
-    // =========================================================
-    // 3. 8 ВИДОВ СУНДУКОВ (4 КЛАССИЧЕСКИХ + 4 ТЕМАТИЧЕСКИХ)
-    // =========================================================
-    const CHEST_TYPES = {
-      wooden:   { id: 'wooden',   name: 'Деревянный сундук',     cards: 5,  gold: [40, 65],   rareChance: 0.30, epicChance: 0.06, legChance: 0.01,  universeBias: null,            price: 0  },
-      silver:   { id: 'silver',   name: 'Серебряный сундук',     cards: 9,  gold: [75, 130],  rareChance: 0.52, epicChance: 0.16, legChance: 0.03,  universeBias: null,            price: 15 },
-      golden:   { id: 'golden',   name: 'Золотой сундук',        cards: 14, gold: [150, 240], rareChance: 0.75, epicChance: 0.34, legChance: 0.08,  universeBias: null,            price: 30 },
-      magical:  { id: 'magical',  name: 'Магический сундук',     cards: 20, gold: [260, 400], rareChance: 0.92, epicChance: 0.65, legChance: 0.22,  universeBias: null,            price: 50 },
-      soul:     { id: 'soul',     name: 'Сосуд Души (HK)',       cards: 12, gold: [120, 200], rareChance: 0.75, epicChance: 0.40, legChance: 0.12,  universeBias: 'Hollow Knight', price: 25 },
-      seed:     { id: 'seed',     name: 'Пак Семян (PvZ)',       cards: 12, gold: [120, 200], rareChance: 0.75, epicChance: 0.40, legChance: 0.12,  universeBias: 'PvZ',           price: 25 },
-      llama:    { id: 'llama',    name: 'Лама Припасов (FN)',    cards: 12, gold: [120, 200], rareChance: 0.75, epicChance: 0.40, legChance: 0.12,  universeBias: 'Fortnite',      price: 25 },
-      royalleg: { id: 'royalleg', name: 'Королевский Легенд.',   cards: 18, gold: [350, 520], rareChance: 1.00, epicChance: 0.80, legChance: 0.45,  universeBias: 'Clash Royale',  price: 60 }
-    };
-
-    // =========================================================
-    // 4. 4 ТЕМАТИЧЕСКИХ МИРА (ПО 5 ЭТАПОВ = 20 УРОВНЕЙ + 4 БОССА)
+    // 4. 4 ТЕМАТИЧЕСКИХ МИРА (ПО 6 ЭТАПОВ = 24 УРОВНЯ + 8 БОССОВ)
     // =========================================================
     const WORLDS = [
       {
@@ -1070,11 +850,12 @@
         universe: 'Clash Royale',
         themeColors: { topGrass: '#152238', botGrass: '#111c2e', river: '#0284c7', bridge: '#78350f', path: 'rgba(232,230,223,0.06)' },
         levels: [
-          { code: '1-1', title: 'Учебный Мост',      layers: 2, pairs: 7,  towerHp: 420, kingHp: 720,  spawnCd: 5.0, enemies: ['goblin'],                    chest: 'wooden' },
-          { code: '1-2', title: 'Костяной Ров',      layers: 2, pairs: 8,  towerHp: 500, kingHp: 850,  spawnCd: 4.5, enemies: ['goblin', 'skeleton'],        chest: 'wooden' },
-          { code: '1-3', title: 'Крепость Гоблинов', layers: 2, pairs: 9,  towerHp: 580, kingHp: 980,  spawnCd: 4.2, enemies: ['goblin', 'skeleton', 'orc'], chest: 'silver' },
-          { code: '1-4', title: 'Двойной Натиск',    layers: 3, pairs: 10, towerHp: 660, kingHp: 1120, spawnCd: 3.9, enemies: ['skeleton', 'orc'],           chest: 'silver' },
-          { code: '1-5', title: 'Король Варваров',   layers: 3, pairs: 11, towerHp: 780, kingHp: 1350, spawnCd: 4.1, enemies: ['goblin', 'orc'],             chest: 'golden', bossId: 'barbarian_king' }
+          { code: '1-1', title: 'Учебный Мост',      duration: 135, layers: 2, pairs: 7,  towerHp: 440,  kingHp: 760,  spawnCd: 4.9, enemies: ['spear_goblin'],                         chest: 'wooden' },
+          { code: '1-2', title: 'Костяной Ров',      duration: 145, layers: 2, pairs: 8,  towerHp: 530,  kingHp: 900,  spawnCd: 4.5, enemies: ['spear_goblin', 'skeleton'],             chest: 'wooden' },
+          { code: '1-3', title: 'Тёмный Принц',      duration: 160, layers: 2, pairs: 9,  towerHp: 640,  kingHp: 1080, spawnCd: 4.3, enemies: ['spear_goblin', 'barbarian'],            chest: 'silver',   bossId: 'dark_prince', bossLabel: 'МИНИ-БОСС' },
+          { code: '1-4', title: 'Лагерь Варваров',   duration: 170, layers: 3, pairs: 10, towerHp: 750,  kingHp: 1250, spawnCd: 3.9, enemies: ['skeleton', 'barbarian'],                chest: 'silver' },
+          { code: '1-5', title: 'Королевский Вал',   duration: 180, layers: 3, pairs: 11, towerHp: 860,  kingHp: 1420, spawnCd: 3.6, enemies: ['spear_goblin', 'skeleton', 'barbarian'],chest: 'golden' },
+          { code: '1-6', title: 'Король Варваров',   duration: 195, layers: 3, pairs: 12, towerHp: 1020, kingHp: 1720, spawnCd: 3.7, enemies: ['skeleton', 'barbarian'],                chest: 'golden',   bossId: 'barbarian_king', bossLabel: 'ГЛАВНЫЙ БОСС' }
         ]
       },
       {
@@ -1084,25 +865,27 @@
         universe: 'Hollow Knight',
         themeColors: { topGrass: '#0d1524', botGrass: '#09101c', river: '#1e3a5f', bridge: '#334155', path: 'rgba(92,225,230,0.06)' },
         levels: [
-          { code: '2-1', title: 'Порог Перекрёстка', layers: 2, pairs: 9,  towerHp: 650, kingHp: 1100, spawnCd: 4.2, enemies: ['crawler'],                           chest: 'silver' },
-          { code: '2-2', title: 'Деревня Богомолов', layers: 2, pairs: 10, towerHp: 740, kingHp: 1240, spawnCd: 3.9, enemies: ['crawler', 'mantis_warrior'],         chest: 'soul' },
-          { code: '2-3', title: 'Святилище Душ',     layers: 3, pairs: 10, towerHp: 820, kingHp: 1380, spawnCd: 3.7, enemies: ['mantis_warrior', 'soul_twister'],    chest: 'soul' },
-          { code: '2-4', title: 'Чёрный Храм',       layers: 3, pairs: 11, towerHp: 900, kingHp: 1520, spawnCd: 3.5, enemies: ['crawler', 'mantis_warrior', 'soul_twister'], chest: 'golden' },
-          { code: '2-5', title: 'Полый Рыцарь',      layers: 3, pairs: 12, towerHp: 1050,kingHp: 1800, spawnCd: 3.8, enemies: ['mantis_warrior', 'soul_twister'],    chest: 'magical', bossId: 'hollow_knight' }
+          { code: '2-1', title: 'Порог Перекрёстка', duration: 155, layers: 2, pairs: 9,  towerHp: 760,  kingHp: 1280, spawnCd: 4.2, enemies: ['husk_guard'],                           chest: 'silver' },
+          { code: '2-2', title: 'Гнездо Аспидов',    duration: 165, layers: 3, pairs: 10, towerHp: 880,  kingHp: 1460, spawnCd: 3.9, enemies: ['husk_guard', 'aspid'],                  chest: 'soul' },
+          { code: '2-3', title: 'Ложный Рыцарь',     duration: 180, layers: 3, pairs: 11, towerHp: 1000, kingHp: 1680, spawnCd: 3.8, enemies: ['husk_guard', 'mantis_warrior'],         chest: 'soul',     bossId: 'false_knight', bossLabel: 'МИНИ-БОСС' },
+          { code: '2-4', title: 'Деревня Богомолов', duration: 190, layers: 3, pairs: 11, towerHp: 1120, kingHp: 1860, spawnCd: 3.5, enemies: ['aspid', 'mantis_warrior'],              chest: 'golden' },
+          { code: '2-5', title: 'Чёрный Храм',       duration: 200, layers: 4, pairs: 12, towerHp: 1240, kingHp: 2050, spawnCd: 3.3, enemies: ['husk_guard', 'aspid', 'mantis_warrior'],chest: 'golden' },
+          { code: '2-6', title: 'Полый Рыцарь',      duration: 215, layers: 4, pairs: 13, towerHp: 1420, kingHp: 2380, spawnCd: 3.4, enemies: ['aspid', 'mantis_warrior'],              chest: 'magical',  bossId: 'hollow_knight', bossLabel: 'ГЛАВНЫЙ БОСС' }
         ]
       },
       {
         id: 2,
         short: 'Мир 3: PvZ',
-        name: 'Газон Безумного Дейва',
+        name: 'Ночной Газон',
         universe: 'PvZ',
         themeColors: { topGrass: '#0e2419', botGrass: '#0a1c13', river: '#0369a1', bridge: '#65a30d', path: 'rgba(74,222,128,0.06)' },
         levels: [
-          { code: '3-1', title: 'Сумерки у Дома',    layers: 2, pairs: 10, towerHp: 850, kingHp: 1450, spawnCd: 3.8, enemies: ['conehead'],                          chest: 'silver' },
-          { code: '3-2', title: 'Ночной Бассейн',    layers: 3, pairs: 10, towerHp: 950, kingHp: 1600, spawnCd: 3.6, enemies: ['conehead', 'buckethead'],            chest: 'seed' },
-          { code: '3-3', title: 'Штурм Крыши',       layers: 3, pairs: 11, towerHp: 1050,kingHp: 1750, spawnCd: 3.4, enemies: ['buckethead', 'football_zombie'],     chest: 'seed' },
-          { code: '3-4', title: 'Волна Орды',        layers: 3, pairs: 12, towerHp: 1150,kingHp: 1900, spawnCd: 3.2, enemies: ['conehead', 'buckethead', 'football_zombie'], chest: 'golden' },
-          { code: '3-5', title: 'Мех Зомбосса',      layers: 3, pairs: 12, towerHp: 1300,kingHp: 2200, spawnCd: 3.5, enemies: ['buckethead', 'football_zombie'],     chest: 'magical', bossId: 'zomboss_mech' }
+          { code: '3-1', title: 'Сумерки у Дома',    duration: 170, layers: 3, pairs: 10, towerHp: 1050, kingHp: 1780, spawnCd: 3.9, enemies: ['conehead'],                             chest: 'silver' },
+          { code: '3-2', title: 'Воздушный Десант',  duration: 180, layers: 3, pairs: 11, towerHp: 1180, kingHp: 1980, spawnCd: 3.6, enemies: ['conehead', 'balloon_zombie'],           chest: 'seed' },
+          { code: '3-3', title: 'Гаргантюа-Прайм',   duration: 195, layers: 3, pairs: 12, towerHp: 1320, kingHp: 2220, spawnCd: 3.5, enemies: ['conehead', 'football_zombie'],          chest: 'seed',     bossId: 'gargantuar_prime', bossLabel: 'МИНИ-БОСС' },
+          { code: '3-4', title: 'Штурм Крыши',       duration: 205, layers: 4, pairs: 12, towerHp: 1460, kingHp: 2440, spawnCd: 3.2, enemies: ['balloon_zombie', 'football_zombie'],    chest: 'golden' },
+          { code: '3-5', title: 'Мега-Волна Орды',   duration: 215, layers: 4, pairs: 13, towerHp: 1600, kingHp: 2680, spawnCd: 3.0, enemies: ['conehead', 'balloon_zombie', 'football_zombie'], chest: 'golden' },
+          { code: '3-6', title: 'Мех Зомбосса',      duration: 230, layers: 4, pairs: 14, towerHp: 1820, kingHp: 3050, spawnCd: 3.1, enemies: ['balloon_zombie', 'football_zombie'],    chest: 'magical',  bossId: 'zomboss_mech', bossLabel: 'ГЛАВНЫЙ БОСС' }
         ]
       },
       {
@@ -1112,17 +895,18 @@
         universe: 'Fortnite',
         themeColors: { topGrass: '#1c1233', botGrass: '#130b24', river: '#7c3aed', bridge: '#4f46e5', path: 'rgba(168,85,247,0.07)' },
         levels: [
-          { code: '4-1', title: 'Высадка в Разлом',  layers: 3, pairs: 10, towerHp: 1050,kingHp: 1800, spawnCd: 3.5, enemies: ['cube_fiend'],                        chest: 'golden' },
-          { code: '4-2', title: 'Наклонные Башни',   layers: 3, pairs: 11, towerHp: 1180,kingHp: 2000, spawnCd: 3.3, enemies: ['cube_fiend', 'marauder'],            chest: 'llama' },
-          { code: '4-3', title: 'База Ордена ОП',    layers: 3, pairs: 12, towerHp: 1300,kingHp: 2200, spawnCd: 3.1, enemies: ['marauder', 'io_guard'],              chest: 'llama' },
-          { code: '4-4', title: 'Эпицентр Бури',     layers: 3, pairs: 12, towerHp: 1450,kingHp: 2450, spawnCd: 2.9, enemies: ['cube_fiend', 'marauder', 'io_guard'],chest: 'magical' },
-          { code: '4-5', title: 'Королева Куба',     layers: 3, pairs: 12, towerHp: 1650,kingHp: 2800, spawnCd: 3.2, enemies: ['marauder', 'io_guard'],              chest: 'royalleg', bossId: 'cube_queen' }
+          { code: '4-1', title: 'Высадка в Разлом',  duration: 185, layers: 3, pairs: 11, towerHp: 1350, kingHp: 2280, spawnCd: 3.6, enemies: ['cube_fiend'],                           chest: 'golden' },
+          { code: '4-2', title: 'Наклонные Башни',   duration: 195, layers: 3, pairs: 12, towerHp: 1500, kingHp: 2520, spawnCd: 3.3, enemies: ['cube_fiend', 'husk_fn'],                chest: 'llama' },
+          { code: '4-3', title: 'Страж Бури',        duration: 210, layers: 4, pairs: 12, towerHp: 1660, kingHp: 2800, spawnCd: 3.2, enemies: ['cube_fiend', 'storm_trooper'],          chest: 'llama',    bossId: 'storm_guard', bossLabel: 'МИНИ-БОСС' },
+          { code: '4-4', title: 'База Ордена ОП',    duration: 220, layers: 4, pairs: 13, towerHp: 1820, kingHp: 3060, spawnCd: 2.9, enemies: ['husk_fn', 'storm_trooper'],             chest: 'magical' },
+          { code: '4-5', title: 'Эпицентр Бури',     duration: 230, layers: 4, pairs: 14, towerHp: 1980, kingHp: 3320, spawnCd: 2.8, enemies: ['cube_fiend', 'husk_fn', 'storm_trooper'],chest: 'magical' },
+          { code: '4-6', title: 'Королева Куба',     duration: 245, layers: 4, pairs: 14, towerHp: 2240, kingHp: 3750, spawnCd: 2.9, enemies: ['husk_fn', 'storm_trooper'],             chest: 'royalleg', bossId: 'cube_queen', bossLabel: 'ГЛАВНЫЙ БОСС' }
         ]
       }
     ];
 
     // =========================================================
-    // 5. ПРОЦЕДУРНЫЙ ВЕКТОРНЫЙ РЕНДЕР СПРАЙТОВ (С ПОЛИФИЛЛОМ)
+    // 5. ДЕТАЛИЗИРОВАННЫЙ ВЕКТОРНЫЙ РЕНДЕР СПРАЙТОВ (HK-СТИЛЬ)
     // =========================================================
     function fillRoundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
@@ -1153,85 +937,152 @@
       c.scale(scale, scale);
 
       const card = CARDS_MAP[cardId];
-      const bob = Math.sin(animTime * 6) * 1.4;
+      const bob = Math.sin(animTime * 6.5) * 1.4;
+      const legSwing = Math.sin(animTime * 9) * 3.2;
 
       if (isElite) {
         c.beginPath();
-        c.arc(0, 0, 20, 0, Math.PI * 2);
-        c.fillStyle = 'rgba(234, 179, 8, 0.25)';
+        c.arc(0, 0, 21, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(234, 179, 8, 0.28)';
         c.fill();
+        c.strokeStyle = 'rgba(250, 204, 21, 0.6)';
+        c.lineWidth = 1.2;
+        c.stroke();
       }
 
-      if (cardId === 'hk_knight' || cardId === 'hk_purevessel' || cardId === 'hk_zote') {
-        c.fillStyle = cardId === 'hk_purevessel' ? '#e2e8f0' : (cardId === 'hk_zote' ? '#334155' : '#1e293b');
+      // Лапки/ноги для гуманоидных персонажей
+      const isPlantOrSpell = cardId.startsWith('pvz_') && cardId !== 'pvz_gargantuar'
+        || ['cr_fireball', 'cr_zap', 'hk_grub', 'hk_shadesoul', 'fn_slurp', 'fn_boogie', 'fn_rpg', 'fn_stormflip'].includes(cardId);
+      if (!isPlantOrSpell) {
+        c.strokeStyle = '#070910';
+        c.lineWidth = 3.2;
+        c.lineCap = 'round';
         c.beginPath();
-        c.moveTo(-13, 15); c.lineTo(0, -4); c.lineTo(13, 15); c.closePath();
+        c.moveTo(-4, 11); c.lineTo(-5, 17 + legSwing * 0.5);
+        c.moveTo(4, 11);  c.lineTo(5, 17 - legSwing * 0.5);
+        c.stroke();
+      }
+
+      if (cardId === 'hk_knight' || cardId === 'hk_purevessel' || cardId === 'hk_zote' || cardId === 'boss_false_knight') {
+        const isPure = cardId === 'hk_purevessel';
+        const isFalse = cardId === 'boss_false_knight';
+        // Плащ с контурной подсветкой
+        c.fillStyle = isPure ? '#cbd5e1' : (isFalse ? '#334155' : (cardId === 'hk_zote' ? '#475569' : '#1e293b'));
+        c.strokeStyle = isPure ? '#5ce1e6' : '#64748b';
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(-14, 15); c.quadraticCurveTo(-8, -2, 0, -5); c.quadraticCurveTo(8, -2, 14, 15); c.closePath();
+        c.fill(); c.stroke();
+
+        // Панцирь/нагрудник
+        if (isPure || isFalse) {
+          c.fillStyle = isPure ? '#f8fafc' : '#64748b';
+          fillRoundRect(c, -9, -1 + bob, 18, 12, 4); c.fill();
+        }
+
+        // Рогатая маска Сосуда
+        c.fillStyle = isFalse ? '#94a3b8' : '#f8fafc';
+        fillRoundRect(c, -10, -15 + bob, 20, 17, 5);
+        c.fill();
+        c.beginPath();
+        c.moveTo(-9, -13 + bob); c.lineTo(-12, -23 + bob); c.lineTo(-4, -14 + bob);
+        c.moveTo(9, -13 + bob);  c.lineTo(12, -23 + bob);  c.lineTo(4, -14 + bob);
         c.fill();
 
-        c.fillStyle = '#f1f5f9';
-        fillRoundRect(c, -10, -14 + bob, 20, 17, 5);
-        c.fill();
+        // Пустые глаза Бездны (или оранжевая Чума для Ложного Рыцаря)
+        c.fillStyle = isFalse ? '#ff7b29' : '#070910';
         c.beginPath();
-        c.moveTo(-9, -13 + bob); c.lineTo(-11, -22 + bob); c.lineTo(-4, -14 + bob);
-        c.moveTo(9, -13 + bob);  c.lineTo(11, -22 + bob);  c.lineTo(4, -14 + bob);
+        c.ellipse(-4, -6 + bob, 2.5, 3.8, 0, 0, Math.PI * 2);
+        c.ellipse(4, -6 + bob, 2.5, 3.8, 0, 0, Math.PI * 2);
         c.fill();
-        c.fillStyle = '#070910';
-        c.beginPath();
-        c.ellipse(-4, -5 + bob, 2.5, 3.6, 0, 0, Math.PI * 2);
-        c.ellipse(4, -5 + bob, 2.5, 3.6, 0, 0, Math.PI * 2);
-        c.fill();
+
+        // Гвоздь / Булава с дугой взмаха
         c.save();
         c.translate(12, 0);
-        c.rotate(-0.4 + atkAnim * 1.2);
-        c.fillStyle = cardId === 'hk_purevessel' ? '#5ce1e6' : '#cbd5e1';
-        c.beginPath(); c.moveTo(-2, 4); c.lineTo(0, -18); c.lineTo(2, 4); c.fill();
+        c.rotate(-0.45 + atkAnim * 1.45);
+        if (isFalse) {
+          c.fillStyle = '#78350f'; c.fillRect(-1.5, -16, 3, 20);
+          c.fillStyle = '#94a3b8'; c.beginPath(); c.arc(0, -17, 6.5, 0, Math.PI * 2); c.fill();
+        } else {
+          c.fillStyle = isPure ? '#5ce1e6' : '#e2e8f0';
+          c.beginPath(); c.moveTo(-2.5, 4); c.lineTo(0, -20); c.lineTo(2.5, 4); c.closePath(); c.fill();
+          c.fillStyle = '#64748b'; c.fillRect(-4, 2, 8, 2.5);
+        }
+        if (atkAnim > 0.25) {
+          c.strokeStyle = isPure ? 'rgba(92, 225, 230, 0.85)' : 'rgba(248, 250, 252, 0.8)';
+          c.lineWidth = 2.5;
+          c.beginPath(); c.arc(0, -4, 18, -1.2, 0.5); c.stroke();
+        }
         c.restore();
 
       } else if (cardId === 'hk_hornet' || cardId === 'hk_grimm' || cardId === 'hk_mantis' || cardId === 'hk_quirrel') {
-        c.fillStyle = cardId === 'hk_grimm' ? '#be123c' : (cardId === 'hk_mantis' ? '#7e22ce' : (cardId === 'hk_quirrel' ? '#0284c7' : '#e11d48'));
+        const cloakCol = cardId === 'hk_grimm' ? '#be123c' : (cardId === 'hk_mantis' ? '#7e22ce' : (cardId === 'hk_quirrel' ? '#0284c7' : '#e11d48'));
+        c.fillStyle = cloakCol;
+        c.strokeStyle = '#fda4af';
+        c.lineWidth = 1;
         c.beginPath();
         c.moveTo(-14, 16); c.lineTo(0, -6); c.lineTo(14, 16); c.closePath();
-        c.fill();
+        c.fill(); c.stroke();
 
+        // Удлинённая маска с рогами
         c.fillStyle = '#f8fafc';
         c.beginPath();
-        c.ellipse(0, -6 + bob, 8, 10, 0, 0, Math.PI * 2);
+        c.ellipse(0, -6 + bob, 8, 10.5, 0, 0, Math.PI * 2);
         c.fill();
         c.beginPath();
-        c.moveTo(-6, -12 + bob); c.lineTo(-9, -23 + bob); c.lineTo(-2, -14 + bob);
-        c.moveTo(6, -12 + bob);  c.lineTo(9, -23 + bob);  c.lineTo(2, -14 + bob);
+        c.moveTo(-6, -12 + bob); c.lineTo(-10, -24 + bob); c.lineTo(-2, -14 + bob);
+        c.moveTo(6, -12 + bob);  c.lineTo(10, -24 + bob);  c.lineTo(2, -14 + bob);
         c.fill();
 
         c.fillStyle = cardId === 'hk_grimm' ? '#f43f5e' : '#070910';
         c.beginPath();
-        c.ellipse(-3.5, -5 + bob, 2, 3.2, -0.2, 0, Math.PI * 2);
-        c.ellipse(3.5, -5 + bob, 2, 3.2, 0.2, 0, Math.PI * 2);
+        c.ellipse(-3.5, -5 + bob, 2, 3.3, -0.2, 0, Math.PI * 2);
+        c.ellipse(3.5, -5 + bob, 2, 3.3, 0.2, 0, Math.PI * 2);
         c.fill();
 
+        // Игла / Копьё
+        c.save();
+        c.translate(11, 2);
+        c.rotate(-0.3 + atkAnim * 1.2);
+        c.strokeStyle = '#e2e8f0';
+        c.lineWidth = 2.2;
+        c.beginPath(); c.moveTo(-4, 6); c.lineTo(6, -18); c.stroke();
+        c.beginPath(); c.arc(-5, 7, 2.5, 0, Math.PI * 2); c.stroke();
+        c.restore();
+
       } else if (cardId === 'hk_dung' || cardId === 'hk_crystal') {
-        c.fillStyle = cardId === 'hk_crystal' ? '#d946ef' : '#b45309';
-        fillRoundRect(c, -12, -10 + bob, 24, 24, 7); c.fill();
-        c.fillStyle = cardId === 'hk_crystal' ? '#f5d0fe' : '#fde68a';
-        c.beginPath(); c.arc(-4, -3 + bob, 2.5, 0, Math.PI * 2); c.arc(4, -3 + bob, 2.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = cardId === 'hk_crystal' ? '#c026d3' : '#b45309';
+        c.strokeStyle = cardId === 'hk_crystal' ? '#f5d0fe' : '#fbbf24';
+        c.lineWidth = 1.5;
+        fillRoundRect(c, -12, -11 + bob, 24, 24, 7); c.fill(); c.stroke();
+        if (cardId === 'hk_crystal') {
+          c.fillStyle = '#f0abfc';
+          c.beginPath(); c.moveTo(-8, -11 + bob); c.lineTo(-11, -20 + bob); c.lineTo(-3, -11 + bob); c.fill();
+          c.beginPath(); c.moveTo(8, -11 + bob); c.lineTo(11, -20 + bob); c.lineTo(3, -11 + bob); c.fill();
+        }
+        c.fillStyle = cardId === 'hk_crystal' ? '#ffffff' : '#fde68a';
+        c.beginPath(); c.arc(-4, -3 + bob, 2.6, 0, Math.PI * 2); c.arc(4, -3 + bob, 2.6, 0, Math.PI * 2); c.fill();
 
       } else if (cardId === 'hk_grub' || cardId === 'hk_shadesoul') {
         c.fillStyle = cardId === 'hk_grub' ? '#4ade80' : '#5ce1e6';
-        c.beginPath(); c.arc(0, 0 + bob, 12, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(0, 0 + bob, 12, 0, Math.PI * 2); c.fill(); c.stroke();
         c.fillStyle = '#070910';
         c.beginPath(); c.arc(-4, -2 + bob, 2.2, 0, Math.PI * 2); c.arc(4, -2 + bob, 2.2, 0, Math.PI * 2); c.fill();
 
       } else if (cardId.startsWith('pvz_')) {
         if (cardId === 'pvz_wallnut') {
           c.fillStyle = '#b45309';
-          c.strokeStyle = '#78350f';
+          c.strokeStyle = '#f59e0b';
           c.lineWidth = 2;
           c.beginPath(); c.ellipse(0, 1 + bob, 12, 15, 0, 0, Math.PI * 2); c.fill(); c.stroke();
           c.fillStyle = '#ffffff';
-          c.beginPath(); c.arc(-4.5, -3 + bob, 3.5, 0, Math.PI * 2); c.arc(4.5, -3 + bob, 3.5, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(-4.5, -3 + bob, 3.6, 0, Math.PI * 2); c.arc(4.5, -3 + bob, 3.6, 0, Math.PI * 2); c.fill();
           c.fillStyle = '#070910';
-          c.beginPath(); c.arc(-4.5, -3 + bob, 1.6, 0, Math.PI * 2); c.arc(4.5, -3 + bob, 1.6, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(-4.5, -3 + bob, 1.7, 0, Math.PI * 2); c.arc(4.5, -3 + bob, 1.7, 0, Math.PI * 2); c.fill();
         } else if (cardId === 'pvz_cherry' || cardId === 'pvz_jalapeno' || cardId === 'pvz_mine') {
           c.fillStyle = cardId === 'pvz_mine' ? '#d97706' : '#ef4444';
+          c.strokeStyle = '#fca5a5'; c.lineWidth = 1.5;
           c.beginPath();
           if (cardId === 'pvz_cherry') {
             c.arc(-6, 5 + bob, 8, 0, Math.PI * 2);
@@ -1239,28 +1090,46 @@
           } else {
             c.ellipse(0, 2 + bob, 8, 14, 0.2, 0, Math.PI * 2);
           }
-          c.fill();
+          c.fill(); c.stroke();
           c.strokeStyle = '#22c55e'; c.lineWidth = 2.5;
           c.beginPath(); c.moveTo(0, -6 + bob); c.lineTo(4, -16 + bob); c.stroke();
         } else if (cardId === 'pvz_gargantuar') {
           c.fillStyle = '#4d7c0f';
-          fillRoundRect(c, -15, -14 + bob, 30, 28, 7); c.fill();
+          c.strokeStyle = '#a3e635'; c.lineWidth = 1.8;
+          fillRoundRect(c, -15, -14 + bob, 30, 28, 7); c.fill(); c.stroke();
           c.fillStyle = '#bef264';
           c.beginPath(); c.arc(-6, -4 + bob, 3, 0, Math.PI * 2); c.arc(6, -4 + bob, 3, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#78350f';
-          c.fillRect(11, -18, 5, 32);
+          // Электрический столб в руке
+          c.save();
+          c.translate(14, -2);
+          c.rotate(-0.2 + atkAnim * 1.1);
+          c.fillStyle = '#78350f'; c.fillRect(-2, -18, 5, 34);
+          c.fillStyle = '#94a3b8'; c.fillRect(-6, -15, 13, 3);
+          c.restore();
         } else {
+          // Стебель и листья
           c.strokeStyle = '#15803d'; c.lineWidth = 4;
           c.beginPath(); c.moveTo(0, 16); c.lineTo(0, -3 + bob); c.stroke();
+          c.fillStyle = '#22c55e';
+          c.beginPath(); c.ellipse(-7, 13, 6, 3, -0.3, 0, Math.PI * 2); c.ellipse(7, 13, 6, 3, 0.3, 0, Math.PI * 2); c.fill();
+
           const headCol = cardId === 'pvz_snowpea' ? '#38bdf8'
             : cardId === 'pvz_sunflower' ? '#facc15'
             : cardId === 'pvz_chomper' ? '#a855f7'
             : cardId === 'pvz_torchwood' ? '#ea580c'
             : '#4ade80';
+          if (cardId === 'pvz_sunflower') {
+            c.fillStyle = '#fb923c';
+            for (let p = 0; p < 8; p++) {
+              const ang = (Math.PI * 2 * p) / 8 + animTime;
+              c.beginPath(); c.arc(Math.cos(ang) * 11, -5 + bob + Math.sin(ang) * 11, 4, 0, Math.PI * 2); c.fill();
+            }
+          }
           c.fillStyle = headCol;
-          c.beginPath(); c.arc(0, -5 + bob, 11, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#ffffff'; c.lineWidth = 1.2;
+          c.beginPath(); c.arc(0, -5 + bob, 11, 0, Math.PI * 2); c.fill(); c.stroke();
           if (cardId === 'pvz_pea' || cardId === 'pvz_snowpea' || cardId === 'pvz_repeater') {
-            c.beginPath(); c.ellipse(0, -14 + bob, 5.5, 4, 0, 0, Math.PI * 2); c.fill();
+            c.beginPath(); c.ellipse(0, -14 + bob - atkAnim * 3, 6, 4.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
           }
           c.fillStyle = '#070910';
           c.beginPath(); c.arc(-4, -6 + bob, 2.2, 0, Math.PI * 2); c.arc(4, -6 + bob, 2.2, 0, Math.PI * 2); c.fill();
@@ -1273,34 +1142,70 @@
           c.fillStyle = '#fef08a';
           c.beginPath(); c.arc(0, 2 + bob, 6, 0, Math.PI * 2); c.fill();
         } else {
+          // Плащ/наплечники
           c.fillStyle = card ? card.color : '#38bdf8';
-          fillRoundRect(c, -11, -3 + bob, 22, 18, 5); c.fill();
-          c.fillStyle = cardId === 'cr_minipekka' || cardId === 'cr_megaknight' ? '#1e293b' : '#fde68a';
-          c.beginPath(); c.arc(0, -8 + bob, 8.5, 0, Math.PI * 2); c.fill();
-          if (cardId === 'cr_minipekka' || cardId === 'cr_megaknight') {
-            c.fillStyle = '#22d3ee';
-            c.fillRect(-5, -10 + bob, 10, 3);
+          c.strokeStyle = '#e2e8f0'; c.lineWidth = 1.4;
+          fillRoundRect(c, -11, -3 + bob, 22, 17, 5); c.fill(); c.stroke();
+
+          // Голова / Шлем
+          const isArmored = cardId === 'cr_minipekka' || cardId === 'cr_megaknight' || cardId === 'boss_dark_prince';
+          c.fillStyle = isArmored ? '#1e293b' : '#fde68a';
+          c.beginPath(); c.arc(0, -9 + bob, 8.8, 0, Math.PI * 2); c.fill(); c.stroke();
+
+          if (isArmored) {
+            c.fillStyle = cardId === 'boss_dark_prince' ? '#ff7b29' : '#22d3ee';
+            c.fillRect(-5.5, -11 + bob, 11, 3.2);
+            // Рога на шлеме
+            c.fillStyle = '#cbd5e1';
+            c.beginPath(); c.moveTo(-8, -12 + bob); c.lineTo(-12, -19 + bob); c.lineTo(-5, -15 + bob); c.fill();
+            c.beginPath(); c.moveTo(8, -12 + bob); c.lineTo(12, -19 + bob); c.lineTo(5, -15 + bob); c.fill();
           } else if (cardId === 'cr_prince') {
             c.fillStyle = '#facc15';
-            c.beginPath(); c.moveTo(-7, -14 + bob); c.lineTo(0, -21 + bob); c.lineTo(7, -14 + bob); c.fill();
+            c.beginPath(); c.moveTo(-7, -15 + bob); c.lineTo(0, -22 + bob); c.lineTo(7, -15 + bob); c.fill();
           }
           c.fillStyle = '#070910';
-          c.beginPath(); c.arc(-3, -8 + bob, 1.8, 0, Math.PI * 2); c.arc(3, -8 + bob, 1.8, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(-3, -9 + bob, 1.8, 0, Math.PI * 2); c.arc(3, -9 + bob, 1.8, 0, Math.PI * 2); c.fill();
+
+          // Оружие в руке (меч, секира, копьё или лук)
+          c.save();
+          c.translate(12, 1);
+          c.rotate(-0.35 + atkAnim * 1.3);
+          if (cardId === 'cr_archers' || cardId === 'cr_musketeer' || cardId === 'cr_wizard') {
+            c.strokeStyle = '#facc15'; c.lineWidth = 2.2;
+            c.beginPath(); c.arc(0, -4, 9, -1.1, 1.1); c.stroke();
+          } else {
+            c.fillStyle = '#e2e8f0';
+            c.fillRect(-2, -16, 4, 18);
+            c.fillStyle = '#facc15';
+            c.fillRect(-5, -1, 10, 3);
+          }
+          c.restore();
         }
 
       } else {
+        // Fortnite персонажи и заклинания
         if (card && card.kind === 'spell') {
           c.fillStyle = card.color;
-          fillRoundRect(c, -10, -10 + bob, 20, 22, 6); c.fill();
+          c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
+          fillRoundRect(c, -10, -10 + bob, 20, 22, 6); c.fill(); c.stroke();
           c.fillStyle = '#ffffff';
           c.beginPath(); c.arc(0, 1 + bob, 5, 0, Math.PI * 2); c.fill();
         } else {
           c.fillStyle = card ? card.color : '#38bdf8';
-          fillRoundRect(c, -11, -4 + bob, 22, 18, 5); c.fill();
+          c.strokeStyle = '#e2e8f0'; c.lineWidth = 1.4;
+          fillRoundRect(c, -11, -4 + bob, 22, 18, 5); c.fill(); c.stroke();
           c.fillStyle = cardId === 'fn_peely' ? '#facc15' : (cardId === 'fn_fishstick' ? '#fb923c' : (cardId === 'fn_omega' || cardId === 'fn_raven' ? '#1e1b4b' : '#fde68a'));
-          c.beginPath(); c.arc(0, -8 + bob, 8.5, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(0, -9 + bob, 8.8, 0, Math.PI * 2); c.fill(); c.stroke();
           c.fillStyle = cardId === 'fn_omega' ? '#ef4444' : (cardId === 'fn_raven' ? '#a855f7' : '#070910');
-          c.beginPath(); c.arc(-3.5, -8 + bob, 2.2, 0, Math.PI * 2); c.arc(3.5, -8 + bob, 2.2, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(-3.5, -9 + bob, 2.2, 0, Math.PI * 2); c.arc(3.5, -9 + bob, 2.2, 0, Math.PI * 2); c.fill();
+
+          // Бластер / Кирка
+          c.save();
+          c.translate(12, 2);
+          c.rotate(-0.2 + atkAnim * 0.9);
+          c.fillStyle = '#334155'; c.fillRect(-2, -12, 5, 15);
+          c.fillStyle = '#38bdf8'; c.fillRect(-1, -13, 3, 5);
+          c.restore();
         }
       }
 
@@ -1441,7 +1346,7 @@
         }`;
         btn.innerHTML = `
           <div class="text-[10px] leading-tight">${w.short}</div>
-          <div class="text-[8px] opacity-80 mt-0.5">${Math.min(5, playerData.worldProgress[w.id] + 1)}/5</div>
+          <div class="text-[8px] opacity-80 mt-0.5">${Math.min(6, playerData.worldProgress[w.id] + 1)}/6</div>
         `;
         btn.onclick = () => {
           SFX.click();
@@ -1453,13 +1358,15 @@
       });
 
       const world = WORLDS[playerData.selectedWorld];
-      const lvlIdx = Math.min(4, playerData.worldProgress[world.id]);
+      const lvlIdx = Math.min(5, playerData.worldProgress[world.id]);
       const level = world.levels[lvlIdx];
 
       document.getElementById('lobby-world-subtitle').textContent = `Мир ${world.id + 1} • ${world.name}`;
       document.getElementById('lobby-level-title').textContent = `Этап ${level.code}: ${level.title}`;
       document.getElementById('btn-play-stage-code').textContent = level.code;
-      document.getElementById('lobby-boss-badge').classList.toggle('hidden', !level.bossId);
+      const bossBadge = document.getElementById('lobby-boss-badge');
+      bossBadge.classList.toggle('hidden', !level.bossId);
+      if (level.bossLabel) bossBadge.textContent = level.bossLabel;
 
       const lvlsBar = document.getElementById('world-levels-bar');
       lvlsBar.innerHTML = '';
@@ -1472,22 +1379,22 @@
           : isDone ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
           : 'bg-[#0b0e17] border-slate-800 text-slate-500'
         }`;
-        div.textContent = lv.bossId ? `БОСС` : lv.code;
+        div.textContent = lv.bossId ? (i === 2 ? 'МИНИ' : 'БОСС') : lv.code;
         lvlsBar.appendChild(div);
       });
 
       document.getElementById('lobby-mj-info').innerHTML = `• Пирамида Маджонга: <b>${level.layers} яруса (${level.pairs * 2} костяшек)</b>`;
       const enemyLabels = {
-        goblin: 'Гоблины', skeleton: 'Скелеты', orc: 'Орки-громилы',
-        crawler: 'Ползуны', mantis_warrior: 'Воины Богомолов', soul_twister: 'Маги Душ',
-        conehead: 'Зомби с конусом', buckethead: 'Зомби с ведром', football_zombie: 'Футболисты',
-        cube_fiend: 'Монстры Куба', marauder: 'Мародёры', io_guard: 'Бойцы ОП'
+        spear_goblin: 'Копейщики-гоблины', skeleton: 'Скелеты-лучники', barbarian: 'Варвары',
+        husk_guard: 'Стражи-оболочки', aspid: 'Чумные Аспиды', mantis_warrior: 'Воины Богомолов',
+        conehead: 'Зомби с конусом', balloon_zombie: 'Зомби на шаре', football_zombie: 'Футболисты-зомби',
+        cube_fiend: 'Монстры Куба', husk_fn: 'Мозгляки Бури', storm_trooper: 'Штурмовики Бури'
       };
       const eText = level.enemies.map(id => enemyLabels[id] || id).join(', ');
-      document.getElementById('lobby-enemies-info').innerHTML = `• Враги на линиях: <b>${eText}</b>${level.bossId ? ' + <span class="text-[#ff7b29]">БОСС</span>' : ''}`;
+      document.getElementById('lobby-enemies-info').innerHTML = `• Враги на линиях: <b>${eText}</b>${level.bossId ? ` + <span class="text-[#ff7b29]">${level.bossLabel || 'БОСС'}</span>` : ''}`;
 
       const chestMeta = CHEST_TYPES[level.chest];
-      const goldReward = 45 + (world.id * 5 + lvlIdx) * 12;
+      const goldReward = 45 + (world.id * 6 + lvlIdx) * 14;
       const gemReward = 6 + world.id * 2 + lvlIdx;
       drawChestSprite(document.getElementById('lobby-reward-chest-canvas'), level.chest);
       document.getElementById('lobby-reward-chest-name').textContent = `${chestMeta.name} + ${goldReward} Гео`;
@@ -1920,6 +1827,9 @@
 
     const battle = {
       active: false,
+      ending: false,
+      endingVictory: false,
+      endingTimer: 0,
       world: null,
       level: null,
       levelIdx: 0,
@@ -1943,6 +1853,7 @@
       particles: [],
       texts: [],
       laneEffects: [],
+      shockwaves: [],
       playerCrowns: 0,
       enemyCrowns: 0,
       enemySpawnTimer: 2.2,
@@ -1969,6 +1880,12 @@
       if (layersCount >= 3) {
         slots.push({ gx: 2, gy: 2, z: 2 });
         slots.push({ gx: 4, gy: 2, z: 2 });
+        slots.push({ gx: 2, gy: 4, z: 2 });
+        slots.push({ gx: 4, gy: 4, z: 2 });
+      }
+      if (layersCount >= 4) {
+        slots.push({ gx: 3, gy: 3, z: 3 });
+        slots.push({ gx: 3, gy: 1, z: 3 });
       }
       return slots.slice(0, pairCount * 2);
     }
@@ -2138,7 +2055,7 @@
     }
 
     function onMahjongTileTap(uid) {
-      if (!battle.active) return;
+      if (!battle.active || battle.ending) return;
       const tile = battle.tiles.find(t => t.uid === uid);
       if (!tile || tile.removed) return;
 
@@ -2348,6 +2265,10 @@
       battle.texts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
     }
 
+    function addShockwave(x, y, color = '#5ce1e6', maxR = 130) {
+      battle.shockwaves.push({ x, y, color, r: 8, maxR, life: 0.75, maxLife: 0.75 });
+    }
+
     function addParticles(x, y, color, count = 8) {
       for (let i = 0; i < count; i++) {
         const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
@@ -2482,33 +2403,33 @@
           document.getElementById('battle-player-crowns').textContent = battle.playerCrowns;
           const eKing = battle.towers.find(t => t.id === 'e_king');
           if (eKing) eKing.active = true;
-          if (tower.type === 'king') finishBattle(true);
+          if (tower.type === 'king') triggerBattleCinematic(true);
         } else {
           battle.enemyCrowns = tower.type === 'king' ? 3 : Math.min(3, battle.enemyCrowns + 1);
           document.getElementById('battle-enemy-crowns').textContent = battle.enemyCrowns;
           const pKing = battle.towers.find(t => t.id === 'p_king');
           if (pKing) pKing.active = true;
-          if (tower.type === 'king') finishBattle(false);
+          if (tower.type === 'king') triggerBattleCinematic(false);
         }
       }
     }
 
     function getEnemyTemplate(id, mult) {
       const map = {
-        goblin:          { id: 'cr_knight',    name: 'Гоблин',           hp: 95,  dmg: 18, speed: 52, range: 24, cd: 0.8 },
-        skeleton:        { id: 'cr_archers',   name: 'Скелет-лучник',    hp: 85,  dmg: 22, speed: 40, range: 95, cd: 0.95 },
-        orc:             { id: 'cr_valkyrie',  name: 'Орк-громила',      hp: 280, dmg: 34, speed: 30, range: 28, cd: 1.1 },
-        crawler:         { id: 'hk_zote',      name: 'Ползун Бездны',    hp: 125, dmg: 22, speed: 46, range: 24, cd: 0.85 },
-        mantis_warrior:  { id: 'hk_mantis',    name: 'Воин Богомол',     hp: 210, dmg: 36, speed: 52, range: 36, cd: 0.9 },
-        soul_twister:    { id: 'hk_crystal',   name: 'Маг Душ',          hp: 185, dmg: 40, speed: 34, range: 105,cd: 1.15 },
-        conehead:        { id: 'pvz_wallnut',  name: 'Зомби с конусом',  hp: 240, dmg: 26, speed: 32, range: 24, cd: 0.95 },
-        buckethead:      { id: 'pvz_torchwood',name: 'Зомби с ведром',   hp: 380, dmg: 32, speed: 28, range: 24, cd: 1.05 },
-        football_zombie: { id: 'pvz_chomper',  name: 'Футболист-зомби',  hp: 310, dmg: 42, speed: 54, range: 26, cd: 0.9 },
-        cube_fiend:      { id: 'fn_raven',     name: 'Монстр Куба',      hp: 220, dmg: 34, speed: 46, range: 28, cd: 0.88 },
-        marauder:        { id: 'fn_jonesy',    name: 'Мародёр Бури',     hp: 240, dmg: 42, speed: 38, range: 102,cd: 1.0 },
-        io_guard:        { id: 'fn_omega',     name: 'Элитный Боец ОП',  hp: 420, dmg: 48, speed: 32, range: 95, cd: 1.1 }
+        spear_goblin:    { id: 'cr_archers',   name: 'Копейщик-гоблин',  hp: 95,  dmg: 20, speed: 52, range: 85,  cd: 0.85 },
+        skeleton:        { id: 'cr_musketeer', name: 'Скелет-лучник',    hp: 105, dmg: 24, speed: 42, range: 100, cd: 0.95 },
+        barbarian:       { id: 'cr_valkyrie',  name: 'Варвар',           hp: 290, dmg: 36, speed: 34, range: 28,  cd: 1.05 },
+        husk_guard:      { id: 'hk_zote',      name: 'Страж-оболочка',   hp: 190, dmg: 26, speed: 38, range: 26,  cd: 0.9 },
+        aspid:           { id: 'hk_crystal',   name: 'Чумной Аспид',     hp: 155, dmg: 38, speed: 44, range: 105, cd: 1.1 },
+        mantis_warrior:  { id: 'hk_mantis',    name: 'Воин Богомол',     hp: 245, dmg: 42, speed: 54, range: 38,  cd: 0.88 },
+        conehead:        { id: 'pvz_wallnut',  name: 'Зомби с конусом',  hp: 270, dmg: 28, speed: 32, range: 24,  cd: 0.95 },
+        balloon_zombie:  { id: 'pvz_pea',      name: 'Зомби на шаре',    hp: 230, dmg: 46, speed: 46, range: 28,  cd: 1.05, buildingOnly: true },
+        football_zombie: { id: 'pvz_chomper',  name: 'Футболист-зомби',  hp: 360, dmg: 44, speed: 56, range: 26,  cd: 0.88 },
+        cube_fiend:      { id: 'fn_raven',     name: 'Монстр Куба',      hp: 245, dmg: 36, speed: 48, range: 28,  cd: 0.86 },
+        husk_fn:         { id: 'fn_peely',     name: 'Мозгляк Бури',     hp: 310, dmg: 42, speed: 42, range: 30,  cd: 0.95 },
+        storm_trooper:   { id: 'fn_jonesy',    name: 'Штурмовик Бури',   hp: 280, dmg: 48, speed: 36, range: 105, cd: 1.0 }
       };
-      const base = map[id] || map.goblin;
+      const base = map[id] || map.spear_goblin;
       return {
         ...base,
         hp: Math.round(base.hp * mult),
@@ -2520,14 +2441,19 @@
       SFX.towerDown();
       triggerScreenShake();
       const bosses = {
-        barbarian_king: { id: 'cr_megaknight', name: 'КОРОЛЬ ВАРВАРОВ', hp: Math.round(850 * mult),  dmg: Math.round(52 * mult), speed: 20, range: 34, cd: 1.3,  splash: 45 },
-        hollow_knight:  { id: 'hk_purevessel', name: 'ПОЛЫЙ РЫЦАРЬ',    hp: Math.round(1150 * mult), dmg: Math.round(64 * mult), speed: 22, range: 40, cd: 1.2,  splash: 48 },
-        zomboss_mech:   { id: 'pvz_gargantuar',name: 'МЕХ ЗОМБОССА',    hp: Math.round(1450 * mult), dmg: Math.round(74 * mult), speed: 18, range: 36, cd: 1.4,  splash: 50 },
-        cube_queen:     { id: 'fn_omega',      name: 'КОРОЛЕВА КУБА',    hp: Math.round(1800 * mult), dmg: Math.round(82 * mult), speed: 18, range: 105,cd: 1.2,  splash: 48 }
+        dark_prince:      { id: 'boss_dark_prince', name: 'ТЁМНЫЙ ПРИНЦ',     hp: Math.round(680 * mult),  dmg: Math.round(44 * mult), speed: 26, range: 32,  cd: 1.15, splash: 42 },
+        barbarian_king:   { id: 'cr_megaknight',    name: 'КОРОЛЬ ВАРВАРОВ',  hp: Math.round(1050 * mult), dmg: Math.round(58 * mult), speed: 20, range: 36,  cd: 1.3,  splash: 48 },
+        false_knight:     { id: 'boss_false_knight',name: 'ЛОЖНЫЙ РЫЦАРЬ',    hp: Math.round(880 * mult),  dmg: Math.round(52 * mult), speed: 22, range: 36,  cd: 1.25, splash: 46 },
+        hollow_knight:    { id: 'hk_purevessel',    name: 'ПОЛЫЙ РЫЦАРЬ',     hp: Math.round(1350 * mult), dmg: Math.round(68 * mult), speed: 23, range: 42,  cd: 1.15, splash: 50 },
+        gargantuar_prime: { id: 'pvz_gargantuar',   name: 'ГАРГАНТЮА-ПРАЙМ',  hp: Math.round(1150 * mult), dmg: Math.round(64 * mult), speed: 20, range: 36,  cd: 1.35, splash: 48 },
+        zomboss_mech:     { id: 'pvz_torchwood',    name: 'МЕХ ЗОМБОССА',     hp: Math.round(1680 * mult), dmg: Math.round(78 * mult), speed: 18, range: 95,  cd: 1.3,  splash: 52 },
+        storm_guard:      { id: 'fn_raven',         name: 'СТРАЖ БУРИ',       hp: Math.round(1420 * mult), dmg: Math.round(72 * mult), speed: 22, range: 90,  cd: 1.2,  splash: 48 },
+        cube_queen:       { id: 'fn_omega',         name: 'КОРОЛЕВА КУБА',     hp: Math.round(2050 * mult), dmg: Math.round(88 * mult), speed: 18, range: 110, cd: 1.15, splash: 52 }
       };
       const b = bosses[bossId] || bosses.barbarian_king;
       spawnBattleUnit('enemy', b, 1, false, true);
       battle.bossUnit = battle.units[battle.units.length - 1];
+      addShockwave(battle.bossUnit.x, battle.bossUnit.y, '#ff7b29', 110);
 
       const hud = document.getElementById('boss-hud-bar');
       hud.classList.remove('hidden');
@@ -2537,6 +2463,37 @@
     }
 
     function updateBattle(dt) {
+      if (battle.ending) {
+        battle.time += dt * 0.35;
+        battle.endingTimer -= dt;
+        if (Math.random() < 0.35) {
+          const rx = cW * (0.2 + Math.random() * 0.6);
+          const ry = cH * (0.15 + Math.random() * 0.65);
+          addParticles(rx, ry, battle.endingVictory ? (Math.random() < 0.5 ? '#5ce1e6' : '#facc15') : '#ff7b29', 10);
+        }
+        for (let i = battle.shockwaves.length - 1; i >= 0; i--) {
+          const sw = battle.shockwaves[i];
+          sw.r += (sw.maxR / sw.maxLife) * dt;
+          sw.life -= dt;
+          if (sw.life <= 0) battle.shockwaves.splice(i, 1);
+        }
+        for (let i = battle.particles.length - 1; i >= 0; i--) {
+          const pt = battle.particles[i];
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+          if (pt.life <= 0) battle.particles.splice(i, 1);
+        }
+        for (let i = battle.texts.length - 1; i >= 0; i--) {
+          const ft = battle.texts[i];
+          ft.y -= 18 * dt; ft.life -= dt;
+          if (ft.life <= 0) battle.texts.splice(i, 1);
+        }
+        if (battle.endingTimer <= 0) {
+          document.getElementById('arena-cinematic-banner').classList.add('hidden');
+          finishBattle(battle.endingVictory);
+        }
+        return;
+      }
+
       battle.time += dt;
       battle.idleTimer += dt;
       battle.matchTimer = Math.max(0, battle.matchTimer - dt);
@@ -2552,7 +2509,7 @@
       }
 
       if (battle.matchTimer <= 0) {
-        finishBattle(battle.playerCrowns >= battle.enemyCrowns);
+        triggerBattleCinematic(battle.playerCrowns >= battle.enemyCrowns);
         return;
       }
 
@@ -2576,9 +2533,9 @@
 
       if (battle.autoLane) battle.targetLane = computeSmartLane();
 
-      const mult = 1 + (battle.world.id * 5 + battle.levelIdx) * 0.08;
+      const mult = 1 + (battle.world.id * 6 + battle.levelIdx) * 0.085;
 
-      if (battle.level.bossId && !battle.bossSpawned && battle.time > 6.0) {
+      if (battle.level.bossId && !battle.bossSpawned && battle.time > 6.5) {
         battle.bossSpawned = true;
         spawnWorldBoss(battle.level.bossId, mult);
       }
@@ -2723,6 +2680,12 @@
       for (let i = battle.laneEffects.length - 1; i >= 0; i--) {
         battle.laneEffects[i].timer -= dt;
         if (battle.laneEffects[i].timer <= 0) battle.laneEffects.splice(i, 1);
+      }
+      for (let i = battle.shockwaves.length - 1; i >= 0; i--) {
+        const sw = battle.shockwaves[i];
+        sw.r += (sw.maxR / sw.maxLife) * dt;
+        sw.life -= dt;
+        if (sw.life <= 0) battle.shockwaves.splice(i, 1);
       }
       for (let i = battle.particles.length - 1; i >= 0; i--) {
         const pt = battle.particles[i];
@@ -2900,10 +2863,26 @@
       });
 
       battle.projectiles.forEach(p => {
-        ctx.fillStyle = p.attacker.team === 'player' ? '#5ce1e6' : '#ff7b29';
+        const col = p.attacker.team === 'player' ? '#5ce1e6' : '#ff7b29';
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 8;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 3.8, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
+      });
+
+      battle.shockwaves.forEach(sw => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       });
 
       battle.particles.forEach(pt => {
@@ -2960,10 +2939,13 @@
       document.getElementById('boss-hud-bar').classList.add('hidden');
 
       battle.active = true;
+      battle.ending = false;
+      battle.endingVictory = false;
+      battle.endingTimer = 0;
       battle.world = world;
       battle.level = level;
       battle.levelIdx = levelIdx;
-      battle.matchTimer = 150;
+      battle.matchTimer = level.duration || 150;
       battle.doubleElixirAnnounced = false;
       battle.elixir = 6.5;
       battle.units = [];
@@ -2971,6 +2953,7 @@
       battle.particles = [];
       battle.texts = [];
       battle.laneEffects = [];
+      battle.shockwaves = [];
       battle.playerCrowns = 0;
       battle.enemyCrowns = 0;
       battle.enemySpawnTimer = 2.0;
@@ -2979,6 +2962,7 @@
       battle.time = 0;
       battle.combo = 0;
 
+      document.getElementById('arena-cinematic-banner').classList.add('hidden');
       document.getElementById('battle-player-crowns').textContent = '0';
       document.getElementById('battle-enemy-crowns').textContent = '0';
       document.getElementById('battle-combo-banner').classList.add('hidden');
@@ -2992,8 +2976,45 @@
       requestAnimationFrame(battleLoop);
     }
 
+    function triggerBattleCinematic(isVictory) {
+      if (battle.ending) return;
+      battle.ending = true;
+      battle.endingVictory = isVictory;
+      battle.endingTimer = 2.2;
+
+      triggerScreenShake();
+      const targetKing = battle.towers.find(t => t.team === (isVictory ? 'enemy' : 'player') && t.type === 'king');
+      const cx = targetKing ? targetKing.x : cW / 2;
+      const cy = targetKing ? targetKing.y : cH / 2;
+
+      addShockwave(cx, cy, isVictory ? '#5ce1e6' : '#ff7b29', 170);
+      addShockwave(cx, cy, '#facc15', 110);
+      addParticles(cx, cy, isVictory ? '#5ce1e6' : '#ff7b29', 28);
+
+      const banner = document.getElementById('arena-cinematic-banner');
+      const badge = document.getElementById('cinematic-badge');
+      const sub = document.getElementById('cinematic-sub');
+      const main = document.getElementById('cinematic-main');
+
+      if (isVictory) {
+        SFX.win();
+        badge.className = 'victory-banner-anim px-5 py-2.5 rounded-2xl border-2 border-[#5ce1e6] bg-[#070910]/95 shadow-2xl text-center';
+        sub.textContent = `ЭТАП ${battle.level.code} ЗАЧИЩЕН`;
+        main.textContent = 'ПОБЕДА НА АРЕНЕ!';
+        main.className = 'font-gothic text-xl font-black text-[#5ce1e6] tracking-wider mt-0.5';
+      } else {
+        SFX.lose();
+        badge.className = 'victory-banner-anim px-5 py-2.5 rounded-2xl border-2 border-[#ff7b29] bg-[#070910]/95 shadow-2xl text-center';
+        sub.textContent = 'БАШНЯ ПАЛА';
+        main.textContent = 'ПОРАЖЕНИЕ';
+        main.className = 'font-gothic text-xl font-black text-[#ff7b29] tracking-wider mt-0.5';
+      }
+      banner.classList.remove('hidden');
+    }
+
     function finishBattle(isVictory) {
       battle.active = false;
+      battle.ending = false;
       const modal = document.getElementById('battle-result-modal');
       const crownsRow = document.getElementById('result-crowns-row');
       crownsRow.innerHTML = '';
@@ -3005,10 +3026,9 @@
       }
 
       if (isVictory) {
-        SFX.win();
         const chestType = battle.level.chest;
         const chestMeta = CHEST_TYPES[chestType];
-        const goldReward = 45 + (battle.world.id * 5 + battle.levelIdx) * 12;
+        const goldReward = 45 + (battle.world.id * 6 + battle.levelIdx) * 14;
         const gemReward = 6 + battle.world.id * 2 + battle.levelIdx;
 
         playerData.gold += goldReward;
@@ -3017,7 +3037,7 @@
         playerData.earnedChests.push(chestType);
         playerData.freeChestReady = true;
 
-        if (playerData.worldProgress[battle.world.id] === battle.levelIdx && battle.levelIdx < 4) {
+        if (playerData.worldProgress[battle.world.id] === battle.levelIdx && battle.levelIdx < 5) {
           playerData.worldProgress[battle.world.id] += 1;
         }
         saveProgress();
@@ -3030,7 +3050,6 @@
         document.getElementById('res-chest-name').textContent = chestMeta.name;
         drawChestSprite(document.getElementById('res-chest-canvas'), chestType);
       } else {
-        SFX.lose();
         document.getElementById('result-title').textContent = 'ПОРАЖЕНИЕ';
         document.getElementById('result-subtitle').textContent = 'Улучши карты в колоде или открой сундуки для усиления отряда!';
         document.getElementById('result-rewards-box').classList.add('hidden');
@@ -3046,6 +3065,8 @@
 
     document.getElementById('btn-quit-battle').onclick = () => {
       battle.active = false;
+      battle.ending = false;
+      document.getElementById('arena-cinematic-banner').classList.add('hidden');
       document.getElementById('battle-view').classList.add('hidden');
       document.getElementById('lobby-view').classList.remove('hidden');
       refreshLobbyUI();
