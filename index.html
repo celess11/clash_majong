@@ -840,168 +840,168 @@
 
   <script>
     // =========================================================
-    // 4. 4 ТЕМАТИЧЕСКИХ МИРА (ПО 6 ЭТАПОВ = 24 УРОВНЯ + 8 БОССОВ)
+    // 1. БЕЗОПАСНАЯ ОБЁРТКА ХРАНИЛИЩА И ПЕРЕХВАТ ОШИБОК
     // =========================================================
-    const WORLDS = [
-      {
-        id: 0,
-        short: 'Мир 1: CR',
-        name: 'Королевская Арена',
-        universe: 'Clash Royale',
-        themeColors: { topGrass: '#152238', botGrass: '#111c2e', river: '#0284c7', bridge: '#78350f', path: 'rgba(232,230,223,0.06)' },
-        levels: [
-          { code: '1-1', title: 'Учебный Мост',      duration: 135, layers: 2, pairs: 7,  towerHp: 440,  kingHp: 760,  spawnCd: 4.9, enemies: ['spear_goblin'],                         chest: 'wooden' },
-          { code: '1-2', title: 'Костяной Ров',      duration: 145, layers: 2, pairs: 8,  towerHp: 530,  kingHp: 900,  spawnCd: 4.5, enemies: ['spear_goblin', 'skeleton'],             chest: 'wooden' },
-          { code: '1-3', title: 'Тёмный Принц',      duration: 160, layers: 2, pairs: 9,  towerHp: 640,  kingHp: 1080, spawnCd: 4.3, enemies: ['spear_goblin', 'barbarian'],            chest: 'silver',   bossId: 'dark_prince', bossLabel: 'МИНИ-БОСС' },
-          { code: '1-4', title: 'Лагерь Варваров',   duration: 170, layers: 3, pairs: 10, towerHp: 750,  kingHp: 1250, spawnCd: 3.9, enemies: ['skeleton', 'barbarian'],                chest: 'silver' },
-          { code: '1-5', title: 'Королевский Вал',   duration: 180, layers: 3, pairs: 11, towerHp: 860,  kingHp: 1420, spawnCd: 3.6, enemies: ['spear_goblin', 'skeleton', 'barbarian'],chest: 'golden' },
-          { code: '1-6', title: 'Король Варваров',   duration: 195, layers: 3, pairs: 12, towerHp: 1020, kingHp: 1720, spawnCd: 3.7, enemies: ['skeleton', 'barbarian'],                chest: 'golden',   bossId: 'barbarian_king', bossLabel: 'ГЛАВНЫЙ БОСС' }
-        ]
-      },
-      {
-        id: 1,
-        short: 'Мир 2: HK',
-        name: 'Забытый Перекрёсток',
-        universe: 'Hollow Knight',
-        themeColors: { topGrass: '#0d1524', botGrass: '#09101c', river: '#1e3a5f', bridge: '#334155', path: 'rgba(92,225,230,0.06)' },
-        levels: [
-          { code: '2-1', title: 'Порог Перекрёстка', duration: 155, layers: 2, pairs: 9,  towerHp: 760,  kingHp: 1280, spawnCd: 4.2, enemies: ['husk_guard'],                           chest: 'silver' },
-          { code: '2-2', title: 'Гнездо Аспидов',    duration: 165, layers: 3, pairs: 10, towerHp: 880,  kingHp: 1460, spawnCd: 3.9, enemies: ['husk_guard', 'aspid'],                  chest: 'soul' },
-          { code: '2-3', title: 'Ложный Рыцарь',     duration: 180, layers: 3, pairs: 11, towerHp: 1000, kingHp: 1680, spawnCd: 3.8, enemies: ['husk_guard', 'mantis_warrior'],         chest: 'soul',     bossId: 'false_knight', bossLabel: 'МИНИ-БОСС' },
-          { code: '2-4', title: 'Деревня Богомолов', duration: 190, layers: 3, pairs: 11, towerHp: 1120, kingHp: 1860, spawnCd: 3.5, enemies: ['aspid', 'mantis_warrior'],              chest: 'golden' },
-          { code: '2-5', title: 'Чёрный Храм',       duration: 200, layers: 4, pairs: 12, towerHp: 1240, kingHp: 2050, spawnCd: 3.3, enemies: ['husk_guard', 'aspid', 'mantis_warrior'],chest: 'golden' },
-          { code: '2-6', title: 'Полый Рыцарь',      duration: 215, layers: 4, pairs: 13, towerHp: 1420, kingHp: 2380, spawnCd: 3.4, enemies: ['aspid', 'mantis_warrior'],              chest: 'magical',  bossId: 'hollow_knight', bossLabel: 'ГЛАВНЫЙ БОСС' }
-        ]
-      },
-      {
-        id: 2,
-        short: 'Мир 3: PvZ',
-        name: 'Ночной Газон',
-        universe: 'PvZ',
-        themeColors: { topGrass: '#0e2419', botGrass: '#0a1c13', river: '#0369a1', bridge: '#65a30d', path: 'rgba(74,222,128,0.06)' },
-        levels: [
-          { code: '3-1', title: 'Сумерки у Дома',    duration: 170, layers: 3, pairs: 10, towerHp: 1050, kingHp: 1780, spawnCd: 3.9, enemies: ['conehead'],                             chest: 'silver' },
-          { code: '3-2', title: 'Воздушный Десант',  duration: 180, layers: 3, pairs: 11, towerHp: 1180, kingHp: 1980, spawnCd: 3.6, enemies: ['conehead', 'balloon_zombie'],           chest: 'seed' },
-          { code: '3-3', title: 'Гаргантюа-Прайм',   duration: 195, layers: 3, pairs: 12, towerHp: 1320, kingHp: 2220, spawnCd: 3.5, enemies: ['conehead', 'football_zombie'],          chest: 'seed',     bossId: 'gargantuar_prime', bossLabel: 'МИНИ-БОСС' },
-          { code: '3-4', title: 'Штурм Крыши',       duration: 205, layers: 4, pairs: 12, towerHp: 1460, kingHp: 2440, spawnCd: 3.2, enemies: ['balloon_zombie', 'football_zombie'],    chest: 'golden' },
-          { code: '3-5', title: 'Мега-Волна Орды',   duration: 215, layers: 4, pairs: 13, towerHp: 1600, kingHp: 2680, spawnCd: 3.0, enemies: ['conehead', 'balloon_zombie', 'football_zombie'], chest: 'golden' },
-          { code: '3-6', title: 'Мех Зомбосса',      duration: 230, layers: 4, pairs: 14, towerHp: 1820, kingHp: 3050, spawnCd: 3.1, enemies: ['balloon_zombie', 'football_zombie'],    chest: 'magical',  bossId: 'zomboss_mech', bossLabel: 'ГЛАВНЫЙ БОСС' }
-        ]
-      },
-      {
-        id: 3,
-        short: 'Мир 4: FN',
-        name: 'Остров Королевской Битвы',
-        universe: 'Fortnite',
-        themeColors: { topGrass: '#1c1233', botGrass: '#130b24', river: '#7c3aed', bridge: '#4f46e5', path: 'rgba(168,85,247,0.07)' },
-        levels: [
-          { code: '4-1', title: 'Высадка в Разлом',  duration: 185, layers: 3, pairs: 11, towerHp: 1350, kingHp: 2280, spawnCd: 3.6, enemies: ['cube_fiend'],                           chest: 'golden' },
-          { code: '4-2', title: 'Наклонные Башни',   duration: 195, layers: 3, pairs: 12, towerHp: 1500, kingHp: 2520, spawnCd: 3.3, enemies: ['cube_fiend', 'husk_fn'],                chest: 'llama' },
-          { code: '4-3', title: 'Страж Бури',        duration: 210, layers: 4, pairs: 12, towerHp: 1660, kingHp: 2800, spawnCd: 3.2, enemies: ['cube_fiend', 'storm_trooper'],          chest: 'llama',    bossId: 'storm_guard', bossLabel: 'МИНИ-БОСС' },
-          { code: '4-4', title: 'База Ордена ОП',    duration: 220, layers: 4, pairs: 13, towerHp: 1820, kingHp: 3060, spawnCd: 2.9, enemies: ['husk_fn', 'storm_trooper'],             chest: 'magical' },
-          { code: '4-5', title: 'Эпицентр Бури',     duration: 230, layers: 4, pairs: 14, towerHp: 1980, kingHp: 3320, spawnCd: 2.8, enemies: ['cube_fiend', 'husk_fn', 'storm_trooper'],chest: 'magical' },
-          { code: '4-6', title: 'Королева Куба',     duration: 245, layers: 4, pairs: 14, towerHp: 2240, kingHp: 3750, spawnCd: 2.9, enemies: ['husk_fn', 'storm_trooper'],             chest: 'royalleg', bossId: 'cube_queen', bossLabel: 'ГЛАВНЫЙ БОСС' }
-        ]
+    window.onerror = function (msg, url, line) {
+      const box = document.getElementById('runtime-error-box');
+      if (box) {
+        box.textContent = 'Ошибка запуска: ' + msg + ' (строка ' + line + ')';
+        box.classList.remove('hidden');
       }
+      return false;
+    };
+
+    const _memStorage = {};
+    const safeStorage = {
+      getItem(k) {
+        try { return window.localStorage.getItem(k); } catch (e) { return _memStorage[k] || null; }
+      },
+      setItem(k, v) {
+        try { window.localStorage.setItem(k, v); } catch (e) { _memStorage[k] = String(v); }
+      }
+    };
+
+    // =========================================================
+    // 2. АВТОНОМНЫЙ СИНТЕЗАТОР ЗВУКА (WEB AUDIO API)
+    // =========================================================
+    const SFX = (() => {
+      let ctx = null;
+      let muted = false;
+      function ensure() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      }
+      function tone(freq, dur, type = 'sine', vol = 0.08, slide = null) {
+        if (muted) return;
+        ensure();
+        if (!ctx) return;
+        try {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, ctx.currentTime);
+          if (slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + dur);
+          g.gain.setValueAtTime(vol, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start();
+          o.stop(ctx.currentTime + dur);
+        } catch (e) {}
+      }
+      return {
+        isMuted: () => muted,
+        toggle: () => { muted = !muted; },
+        click: () => tone(520, 0.05, 'triangle', 0.06),
+        blocked: () => tone(160, 0.12, 'sawtooth', 0.07, 110),
+        match: (combo = 1) => {
+          const base = 440 + Math.min(combo, 5) * 65;
+          tone(base, 0.11, 'sine', 0.09);
+          setTimeout(() => tone(base * 1.25, 0.14, 'triangle', 0.09), 55);
+        },
+        slash: () => tone(240, 0.08, 'sawtooth', 0.05, 90),
+        shoot: () => tone(680, 0.07, 'sine', 0.04, 320),
+        boom: () => tone(120, 0.25, 'sawtooth', 0.11, 42),
+        towerDown: () => { tone(190, 0.3, 'square', 0.1, 65); },
+        chestTap: () => tone(580, 0.09, 'triangle', 0.09, 760),
+        chestRare: () => {
+          tone(523, 0.14, 'triangle', 0.1);
+          setTimeout(() => tone(659, 0.14, 'triangle', 0.1), 90);
+          setTimeout(() => tone(784, 0.24, 'sine', 0.12), 180);
+        },
+        win: () => {
+          [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'triangle', 0.1), i * 95));
+        },
+        lose: () => {
+          [340, 290, 220].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'sawtooth', 0.08), i * 130));
+        }
+      };
+    })();
+
+    // Разблокировка аудио на первом тапе в iOS Safari без блокировки нативных кликов
+    document.addEventListener('pointerdown', () => {
+      try { SFX.click; } catch (e) {}
+    }, { passive: true, once: true });
+
+    // =========================================================
+    // 3. РЕДКОСТИ, СУНДУКИ И 44 КАРТЫ ИЗ 4 ВСЕЛЕННЫХ
+    // =========================================================
+    const RARITY_META = {
+      common:    { label: 'Обычная',     border: 'rarity-common',    badge: 'bg-slate-700 text-slate-200' },
+      rare:      { label: 'Редкая',      border: 'rarity-rare',      badge: 'bg-orange-500/20 text-[#ff7b29]' },
+      epic:      { label: 'Эпическая',   border: 'rarity-epic',      badge: 'bg-purple-500/10 text-purple-300' },
+      legendary: { label: 'Легендарная', border: 'rarity-legendary', badge: 'bg-cyan-500/20 text-[#5ce1e6]' }
+    };
+
+    const CHEST_TYPES = {
+      wooden:   { name: 'Деревянный сундук',      cards: 5,  gold: [30, 55],   price: 15,  rareChance: 0.25, epicChance: 0.05, legChance: 0.01, universeBias: null },
+      silver:   { name: 'Серебряный сундук',      cards: 8,  gold: [60, 100],  price: 25,  rareChance: 0.40, epicChance: 0.12, legChance: 0.03, universeBias: null },
+      golden:   { name: 'Золотой сундук',         cards: 12, gold: [110, 175], price: 45,  rareChance: 0.50, epicChance: 0.22, legChance: 0.07, universeBias: null },
+      magical:  { name: 'Магический сундук',      cards: 16, gold: [180, 260], price: 70,  rareChance: 0.45, epicChance: 0.38, legChance: 0.15, universeBias: null },
+      soul:     { name: 'Сосуд Души (HK)',        cards: 12, gold: [100, 160], price: 50,  rareChance: 0.48, epicChance: 0.28, legChance: 0.10, universeBias: 'Hollow Knight' },
+      seed:     { name: 'Безумный Пак Семян',     cards: 12, gold: [100, 160], price: 50,  rareChance: 0.48, epicChance: 0.28, legChance: 0.10, universeBias: 'PvZ' },
+      llama:    { name: 'Лама с припасами (FN)',  cards: 12, gold: [100, 160], price: 50,  rareChance: 0.48, epicChance: 0.28, legChance: 0.10, universeBias: 'Fortnite' },
+      royalleg: { name: 'Королевский Легендарный',cards: 18, gold: [240, 350], price: 95,  rareChance: 0.40, epicChance: 0.35, legChance: 0.25, universeBias: 'Clash Royale' }
+    };
+
+    const CARDS_DB = [
+      // Clash Royale (11)
+      { id: 'cr_knight',     name: 'Рыцарь',       universe: 'Clash Royale',  rarity: 'common',    cost: 3, kind: 'unit',  hp: 260, dmg: 32, speed: 44, range: 26,  cd: 0.9,  color: '#38bdf8', desc: 'Надёжный мечник с хорошим запасом здоровья.' },
+      { id: 'cr_archers',    name: 'Лучницы',      universe: 'Clash Royale',  rarity: 'common',    cost: 3, kind: 'unit',  hp: 105, dmg: 22, speed: 46, range: 110, cd: 0.85, count: 2, color: '#ec4899', desc: 'Пара быстрых стрелков дальнего боя.' },
+      { id: 'cr_valkyrie',   name: 'Валькирия',    universe: 'Clash Royale',  rarity: 'rare',      cost: 4, kind: 'unit',  hp: 340, dmg: 38, speed: 40, range: 28,  cd: 1.0,  splash: 42, color: '#f97316', desc: 'Бьёт секирой по площади вокруг себя.' },
+      { id: 'cr_minipekka',  name: 'Мини-П.Е.К.К.А',universe: 'Clash Royale', rarity: 'rare',      cost: 4, kind: 'unit',  hp: 270, dmg: 88, speed: 48, range: 26,  cd: 1.15, color: '#0ea5e9', desc: 'Сокрушительный удар по одиночным целям и башням.' },
+      { id: 'cr_wizard',     name: 'Колдун',       universe: 'Clash Royale',  rarity: 'rare',      cost: 5, kind: 'unit',  hp: 170, dmg: 48, speed: 40, range: 115, cd: 1.05, splash: 40, color: '#3b82f6', desc: 'Огненные залпы по группе врагов на линии.' },
+      { id: 'cr_prince',     name: 'Принц',        universe: 'Clash Royale',  rarity: 'epic',      cost: 5, kind: 'unit',  hp: 410, dmg: 76, speed: 58, range: 32,  cd: 1.05, color: '#eab308', desc: 'Стремительный всадник с тяжёлым копьём.' },
+      { id: 'cr_megaknight', name: 'Мегарыцарь',   universe: 'Clash Royale',  rarity: 'legendary', cost: 7, kind: 'unit',  hp: 760, dmg: 74, speed: 34, range: 32,  cd: 1.2,  splash: 50, color: '#6366f1', desc: 'Тяжёлый бронированный титан со сплэш-атакой.' },
+      { id: 'cr_fireball',   name: 'Огненный шар', universe: 'Clash Royale',  rarity: 'rare',      cost: 4, kind: 'spell', effect: 'fireball', val: 155, color: '#f97316', desc: 'Накрывает всю выбранную линию огнём.' },
+      { id: 'cr_zap',        name: 'Разряд',       universe: 'Clash Royale',  rarity: 'common',    cost: 2, kind: 'spell', effect: 'zap',      val: 65,  color: '#38bdf8', desc: 'Мгновенный удар током и оглушение врагов на 1.5с.' },
+      { id: 'cr_giant',      name: 'Гигант',       universe: 'Clash Royale',  rarity: 'rare',      cost: 5, kind: 'unit',  hp: 680, dmg: 54, speed: 28, range: 28,  cd: 1.15, buildingOnly: true, color: '#d97706', desc: 'Игнорирует врагов и идёт крушить башни.' },
+      { id: 'cr_musketeer',  name: 'Мушкетёр',     universe: 'Clash Royale',  rarity: 'rare',      cost: 4, kind: 'unit',  hp: 185, dmg: 52, speed: 42, range: 130, cd: 0.95, color: '#a855f7', desc: 'Дальнобойный снайпер с высоким уроном.' },
+
+      // Hollow Knight (11)
+      { id: 'hk_knight',     name: 'Рыцарь Гвоздя',universe: 'Hollow Knight', rarity: 'common',    cost: 2, kind: 'unit',  hp: 210, dmg: 34, speed: 52, range: 28,  cd: 0.78, color: '#5ce1e6', desc: 'Быстрый воин Бездны с отточенным Гвоздём.' },
+      { id: 'hk_hornet',     name: 'Хорнет',       universe: 'Hollow Knight', rarity: 'epic',      cost: 4, kind: 'unit',  hp: 245, dmg: 56, speed: 64, range: 46,  cd: 0.8,  color: '#f43f5e', desc: 'Молниеносная защитница Халлоунеста с Иглой.' },
+      { id: 'hk_quirrel',    name: 'Квиррел',      universe: 'Hollow Knight', rarity: 'rare',      cost: 3, kind: 'unit',  hp: 230, dmg: 44, speed: 56, range: 30,  cd: 0.82, color: '#38bdf8', desc: 'Ловкий фехтовальщик с быстрыми выпадами.' },
+      { id: 'hk_dung',       name: 'Навозн. Страж',universe: 'Hollow Knight', rarity: 'rare',      cost: 4, kind: 'unit',  hp: 420, dmg: 38, speed: 36, range: 28,  cd: 0.95, splash: 38, color: '#b45309', desc: 'Доблестный танк с ударом по площади.' },
+      { id: 'hk_grimm',      name: 'Мастер Гримм', universe: 'Hollow Knight', rarity: 'legendary', cost: 6, kind: 'unit',  hp: 360, dmg: 84, speed: 54, range: 95,  cd: 0.95, splash: 42, color: '#e11d48', desc: 'Владыка Кошмаров, бьющий алым пламенем.' },
+      { id: 'hk_purevessel', name: 'Чистый Сосуд', universe: 'Hollow Knight', rarity: 'legendary', cost: 7, kind: 'unit',  hp: 690, dmg: 82, speed: 46, range: 38,  cd: 0.9,  splash: 45, color: '#e2e8f0', desc: 'Идеальный рыцарь с сокрушительными взмахами.' },
+      { id: 'hk_shadesoul',  name: 'Теневая Душа', universe: 'Hollow Knight', rarity: 'epic',      cost: 3, kind: 'spell', effect: 'fireball', val: 140, color: '#5ce1e6', desc: 'Сгусток Души и Бездны, сметающий линию.' },
+      { id: 'hk_mantis',     name: 'Лорд Богомол', universe: 'Hollow Knight', rarity: 'epic',      cost: 4, kind: 'unit',  hp: 280, dmg: 62, speed: 60, range: 44,  cd: 0.85, color: '#a855f7', desc: 'Мощные рубящие удары клинком богомола.' },
+      { id: 'hk_zote',       name: 'Зот Могучий',  universe: 'Hollow Knight', rarity: 'common',    cost: 1, kind: 'unit',  hp: 130, dmg: 16, speed: 54, range: 22,  cd: 0.75, color: '#64748b', desc: 'Дешёвый отвлекающий боец с «Жизнерубом».' },
+      { id: 'hk_grub',       name: 'Личинка',      universe: 'Hollow Knight', rarity: 'common',    cost: 0, kind: 'spell', effect: 'elixir',   val: 3,   color: '#4ade80', desc: 'Спасение личинки мгновенно даёт +3 Души!' },
+      { id: 'hk_crystal',    name: 'Кристал. Страж',universe: 'Hollow Knight',rarity: 'rare',      cost: 4, kind: 'unit',  hp: 250, dmg: 50, speed: 34, range: 120, cd: 1.0,  color: '#e879f9', desc: 'Пробивает врагов сфокусированным лучом.' },
+
+      // Plants vs. Zombies (11)
+      { id: 'pvz_pea',       name: 'Горохострел',  universe: 'PvZ',           rarity: 'common',    cost: 2, kind: 'unit',  hp: 150, dmg: 26, speed: 40, range: 115, cd: 0.85, color: '#22c55e', desc: 'Классический стрелок горохом на средней дистанции.' },
+      { id: 'pvz_sunflower', name: 'Подсолнух',    universe: 'PvZ',           rarity: 'rare',      cost: 3, kind: 'unit',  hp: 220, dmg: 12, speed: 24, range: 60,  cd: 1.4,  auraElixir: 0.35, color: '#facc15', desc: 'Пока жив на поле, ускоряет регенерацию Души!' },
+      { id: 'pvz_wallnut',   name: 'Стенорех',     universe: 'PvZ',           rarity: 'common',    cost: 3, kind: 'unit',  hp: 540, dmg: 14, speed: 24, range: 22,  cd: 1.2,  color: '#b45309', desc: 'Живой щит с огромной броней, сдерживающий линию.' },
+      { id: 'pvz_snowpea',   name: 'Ледяной Горох',universe: 'PvZ',           rarity: 'rare',      cost: 3, kind: 'unit',  hp: 165, dmg: 24, speed: 40, range: 115, cd: 0.9,  slow: 2.2, color: '#38bdf8', desc: 'Замедляет врагов на 45% каждым выстрелом.' },
+      { id: 'pvz_cherry',    name: 'Вишнёвая Бомба',universe: 'PvZ',          rarity: 'epic',      cost: 4, kind: 'spell', effect: 'fireball', val: 175, color: '#ef4444', desc: 'Взрывает врагов на линии мощным залпом.' },
+      { id: 'pvz_chomper',   name: 'Зубастик',     universe: 'PvZ',           rarity: 'rare',      cost: 4, kind: 'unit',  hp: 310, dmg: 68, speed: 42, range: 26,  cd: 1.15, color: '#9333ea', desc: 'Огромный урон в ближнем бою.' },
+      { id: 'pvz_repeater',  name: 'Двойной Горох',universe: 'PvZ',           rarity: 'rare',      cost: 4, kind: 'unit',  hp: 185, dmg: 44, speed: 40, range: 115, cd: 0.85, color: '#16a34a', desc: 'Удвоенная скорострельность и плотный огонь.' },
+      { id: 'pvz_mine',      name: 'Картоф. Мина', universe: 'PvZ',           rarity: 'common',    cost: 2, kind: 'spell', effect: 'fireball', val: 95,  color: '#d97706', desc: 'Дешёвый подрыв врагов на выбранной линии.' },
+      { id: 'pvz_jalapeno',  name: 'Халапеньо',    universe: 'PvZ',           rarity: 'epic',      cost: 5, kind: 'spell', effect: 'fireball', val: 215, color: '#dc2626', desc: 'Испепеляет всю линию огненной волной!' },
+      { id: 'pvz_torchwood', name: 'Древофакел',   universe: 'PvZ',           rarity: 'epic',      cost: 4, kind: 'unit',  hp: 460, dmg: 42, speed: 30, range: 30,  cd: 1.0,  splash: 36, color: '#ea580c', desc: 'Пылающий пень, поджигающий врагов вокруг.' },
+      { id: 'pvz_gargantuar',name: 'Гаргантюа',    universe: 'PvZ',           rarity: 'legendary', cost: 7, kind: 'unit',  hp: 820, dmg: 92, speed: 26, range: 34,  cd: 1.35, splash: 46, color: '#4d7c0f', desc: 'Гигант с телеграфным столбом, крушащий всё.' },
+
+      // Fortnite (11)
+      { id: 'fn_jonesy',     name: 'Джоунси',      universe: 'Fortnite',      rarity: 'common',    cost: 3, kind: 'unit',  hp: 210, dmg: 34, speed: 46, range: 105, cd: 0.9,  color: '#2563eb', desc: 'Универсальный боец со штурмовой винтовкой.' },
+      { id: 'fn_peely',      name: 'Банан Peely',  universe: 'Fortnite',      rarity: 'common',    cost: 2, kind: 'unit',  hp: 190, dmg: 28, speed: 56, range: 26,  cd: 0.82, color: '#facc15', desc: 'Быстрый и живучий союзник для натиска.' },
+      { id: 'fn_fishstick',  name: 'Карась',       universe: 'Fortnite',      rarity: 'rare',      cost: 3, kind: 'unit',  hp: 225, dmg: 38, speed: 50, range: 85,  cd: 0.88, color: '#fb923c', desc: 'Шустрый стрелок с пистолетом-пулемётом.' },
+      { id: 'fn_raven',      name: 'Ворон',        universe: 'Fortnite',      rarity: 'epic',      cost: 5, kind: 'unit',  hp: 340, dmg: 66, speed: 48, range: 32,  cd: 0.92, splash: 40, color: '#6d28d9', desc: 'Тёмный жнец с сокрушительной атакой по площади.' },
+      { id: 'fn_omega',      name: 'Омега',        universe: 'Fortnite',      rarity: 'legendary', cost: 6, kind: 'unit',  hp: 560, dmg: 76, speed: 42, range: 95,  cd: 1.0,  splash: 42, color: '#ef4444', desc: 'Бронированный злодей с плазменными залпами.' },
+      { id: 'fn_cuddle',     name: 'Кап. Обнимашек',universe:'Fortnite',      rarity: 'rare',      cost: 4, kind: 'unit',  hp: 330, dmg: 44, speed: 46, range: 28,  cd: 0.9,  color: '#f472b6', desc: 'Боец передовой с высоким темпом ударов.' },
+      { id: 'fn_meowscles',  name: 'Мяускул',     universe: 'Fortnite',      rarity: 'epic',      cost: 5, kind: 'unit',  hp: 490, dmg: 64, speed: 40, range: 28,  cd: 0.98, color: '#94a3b8', desc: 'Мускулистый кот, сбивающий врагов с ног.' },
+      { id: 'fn_slurp',      name: 'Ядрёный отвар',universe: 'Fortnite',      rarity: 'common',    cost: 2, kind: 'spell', effect: 'slurp',    val: 140, color: '#22d3ee', desc: 'Восстанавливает здоровье всем союзникам на линии!' },
+      { id: 'fn_boogie',     name: 'Буги-бомба',   universe: 'Fortnite',      rarity: 'rare',      cost: 3, kind: 'spell', effect: 'boogie',   val: 2.6, color: '#c084fc', desc: 'Заставляет врагов на линии танцевать (стан 2.6с).' },
+      { id: 'fn_rpg',        name: 'Ракетница',    universe: 'Fortnite',      rarity: 'epic',      cost: 4, kind: 'spell', effect: 'fireball', val: 165, color: '#f97316', desc: 'Точный ракетный удар по всей линии.' },
+      { id: 'fn_stormflip',  name: 'Буря в банке', universe: 'Fortnite',      rarity: 'legendary', cost: 6, kind: 'spell', effect: 'fireball', val: 250, color: '#9333ea', desc: 'Обрушивает фиолетовую Бурю на всю линию!' }
     ];
 
-    // =========================================================
-    // 5. ДЕТАЛИЗИРОВАННЫЙ ВЕКТОРНЫЙ РЕНДЕР СПРАЙТОВ (HK-СТИЛЬ)
-    // =========================================================
-    function fillRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      if (typeof ctx.roundRect === 'function') {
-        ctx.roundRect(x, y, w, h, r);
-      } else {
-        const rad = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
-        ctx.moveTo(x + rad, y);
-        ctx.arcTo(x + w, y, x + w, y + h, rad);
-        ctx.arcTo(x + w, y + h, x, y + h, rad);
-        ctx.arcTo(x, y + h, x, y, rad);
-        ctx.arcTo(x, y, x + w, y, rad);
-        ctx.closePath();
-      }
-    }
-
-    function drawCardArtOnCanvas(canvasEl, cardId, animTime = 0, atkAnim = 0, isElite = false) {
-      if (!canvasEl) return;
-      const c = canvasEl.getContext('2d');
-      if (!c) return;
-      const w = canvasEl.width || 40;
-      const h = canvasEl.height || 40;
-      c.clearRect(0, 0, w, h);
-
-      c.save();
-      c.translate(w / 2, h / 2 + 2);
-      const scale = Math.min(w, h) / 48;
-      c.scale(scale, scale);
-
-      const card = CARDS_MAP[cardId];
-      const bob = Math.sin(animTime * 6.5) * 1.4;
-      const legSwing = Math.sin(animTime * 9) * 3.2;
-
-      if (isElite) {
-        c.beginPath();
-        c.arc(0, 0, 21, 0, Math.PI * 2);
-        c.fillStyle = 'rgba(234, 179, 8, 0.28)';
-        c.fill();
-        c.strokeStyle = 'rgba(250, 204, 21, 0.6)';
-        c.lineWidth = 1.2;
-        c.stroke();
-      }
-
-      // Лапки/ноги для гуманоидных персонажей
-      const isPlantOrSpell = cardId.startsWith('pvz_') && cardId !== 'pvz_gargantuar'
-        || ['cr_fireball', 'cr_zap', 'hk_grub', 'hk_shadesoul', 'fn_slurp', 'fn_boogie', 'fn_rpg', 'fn_stormflip'].includes(cardId);
-      if (!isPlantOrSpell) {
-        c.strokeStyle = '#070910';
-        c.lineWidth = 3.2;
-        c.lineCap = 'round';
-        c.beginPath();
-        c.moveTo(-4, 11); c.lineTo(-5, 17 + legSwing * 0.5);
-        c.moveTo(4, 11);  c.lineTo(5, 17 - legSwing * 0.5);
-        c.stroke();
-      }
-
-      if (cardId === 'hk_knight' || cardId === 'hk_purevessel' || cardId === 'hk_zote' || cardId === 'boss_false_knight') {
-        const isPure = cardId === 'hk_purevessel';
-        const isFalse = cardId === 'boss_false_knight';
-        // Плащ с контурной подсветкой
-        c.fillStyle = isPure ? '#cbd5e1' : (isFalse ? '#334155' : (cardId === 'hk_zote' ? '#475569' : '#1e293b'));
-        c.strokeStyle = isPure ? '#5ce1e6' : '#64748b';
-        c.lineWidth = 1.4;
-        c.beginPath();
-        c.moveTo(-14, 15); c.quadraticCurveTo(-8, -2, 0, -5); c.quadraticCurveTo(8, -2, 14, 15); c.closePath();
-        c.fill(); c.stroke();
-
-        // Панцирь/нагрудник
-        if (isPure || isFalse) {
-          c.fillStyle = isPure ? '#f8fafc' : '#64748b';
-          fillRoundRect(c, -9, -1 + bob, 18, 12, 4); c.fill();
-        }
-
-        // Рогатая маска Сосуда
-        c.fillStyle = isFalse ? '#94a3b8' : '#f8fafc';
-        fillRoundRect(c, -10, -15 + bob, 20, 17, 5);
-        c.fill();
-        c.beginPath();
-        c.moveTo(-9, -13 + bob); c.lineTo(-12, -23 + bob); c.lineTo(-4, -14 + bob);
-        c.moveTo(9, -13 + bob);  c.lineTo(12, -23 + bob);  c.lineTo(4, -14 + bob);
-        c.fill();
-
-        // Пустые глаза Бездны (или оранжевая Чума для Ложного Рыцаря)
-        c.fillStyle = isFalse ? '#ff7b29' : '#070910';
-        c.beginPath();
-        c.ellipse(-4, -6 + bob, 2.5, 3.8, 0, 0, Math.PI * 2);
-        c.ellipse(4, -6 + bob, 2.5, 3.8, 0, 0, Math.PI * 2);
-        c.fill();
-
-        // Гвоздь / Булава с дугой взмаха
-        c.save();
-        c.translate(12, 0);
-        c.rotate(-0.45 + atkAnim * 1.45);
-        if (isFalse) {
-          c.fillStyle = '#78350f'; c.fillRect(-1.5, -16, 3, 20);
+    const CARDS_MAP = Object.fromEntries(CARDS_DB.map(c => [c.id, c]));
           c.fillStyle = '#94a3b8'; c.beginPath(); c.arc(0, -17, 6.5, 0, Math.PI * 2); c.fill();
         } else {
           c.fillStyle = isPure ? '#5ce1e6' : '#e2e8f0';
